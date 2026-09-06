@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert, App as AntApp, Button, Card, Col, Collapse, ConfigProvider, DatePicker, Descriptions, Dropdown, Empty, Form, Input,
   InputNumber, Layout, Menu, Modal, Popconfirm, Popover, Radio, Result, Row, Select, Space, Spin,
@@ -6,7 +6,7 @@ import {
 } from 'antd'
 import {
   CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CompassIcon, DeleteIcon, EditIcon, HistoryIcon, MonitorIcon,
- NotifyIcon, OverviewIcon, PlusIcon, PowerIcon, QuestionIcon, SendIcon, SettingsIcon, TasksIcon, BrandIcon,
+ NotifyIcon, OverviewIcon, PlusIcon, PowerIcon, QuestionIcon, SearchIcon, SendIcon, SettingsIcon, TasksIcon, BrandIcon,
  RadarIcon, TargetIcon,
 } from './icons.jsx'
 import dayjs from 'dayjs'
@@ -541,6 +541,15 @@ function Tasks({ data, onChanged, msg, onGo, tierBlockRules }) {
 
   const columns = [
     {
+      title: '分组', key: 'group', width: 110,
+      render: (_, t) => {
+        const g = t.group || '未分组'
+        return g === '未分组'
+          ? <Tag>{g}</Tag>
+          : <Tag color="blue">{g}</Tag>
+      },
+    },
+    {
       title: '航线', key: 'route', width: 520,
       render: (_, t) => (
         <Space direction="vertical" size={3} style={{ padding: '4px 0' }}>
@@ -622,6 +631,14 @@ function Tasks({ data, onChanged, msg, onGo, tierBlockRules }) {
       ),
     },
     {
+      title: '添加时间', key: 'created_at', width: 150,
+      render: (_, t) => {
+        const c = t.created_at
+        if (!c) return <Typography.Text type="secondary">—</Typography.Text>
+        return <span className="mono" style={{ fontSize: 12 }}>{String(c).slice(0, 16)}</span>
+      },
+    },
+    {
       title: '操作', key: 'op', width: 190,
       render: (_, t) => (
         <Space size={4}>
@@ -653,26 +670,125 @@ function Tasks({ data, onChanged, msg, onGo, tierBlockRules }) {
     },
   ]
 
+  // ---- 筛选栏：添加时间 / 起讫地 / 分组 / 监控日期 / 状态 / 档位 ----
+  const [fltGroup, setFltGroup] = useState('') // 分组（空=全部）
+  const [fltFrom, setFltFrom] = useState('') // 出发地（三字码）
+  const [fltTo, setFltTo] = useState('') // 到达地（三字码）
+  const [fltStatus, setFltStatus] = useState('') // 状态：''=全部 / enabled / disabled
+  const [fltProduct, setFltProduct] = useState('') // 档位：''=全部 / 666 / 2666
+  const [fltDate, setFltDate] = useState('') // 监控日期（单日）
+  const [fltCreated, setFltCreated] = useState('') // 添加日期（单日，created_at 前缀匹配）
+
+  // 分组下拉选项：由任务列表提取（含「未分组」）
+  const groupFilterOptions = useMemo(() => {
+    const s = new Set((tasks || []).map((t) => t.group || '未分组'))
+    return [...s].filter(Boolean).sort()
+  }, [tasks])
+
+  // 筛选后的任务
+  const filteredTasks = useMemo(() => {
+    return (tasks || []).filter((t) => {
+      if (fltGroup && (t.group || '未分组') !== fltGroup) return false
+      if (fltFrom && String(t.from_code || '').toUpperCase() !== fltFrom.toUpperCase()) return false
+      if (fltTo && String(t.to_code || '').toUpperCase() !== fltTo.toUpperCase()) return false
+      if (fltStatus === 'enabled' && !t.enabled) return false
+      if (fltStatus === 'disabled' && t.enabled) return false
+      if (fltProduct && !String(t.product || '').split('/').includes(fltProduct)) return false
+      if (fltDate && !(t.dates || []).includes(fltDate)) return false
+      if (fltCreated && !String(t.created_at || '').startsWith(fltCreated)) return false
+      return true
+    })
+  }, [tasks, fltGroup, fltFrom, fltTo, fltStatus, fltProduct, fltDate, fltCreated])
+
+  const resetFilters = () => {
+    setFltGroup(''); setFltFrom(''); setFltTo(''); setFltStatus(''); setFltProduct(''); setFltDate(''); setFltCreated('')
+  }
+
   return (
     <div>
       <Card
-        title={`监控设置 · 任务（${tasks.length}）`}
+        title={`监控设置 · 任务（${filteredTasks.length}/${tasks.length}）`}
         extra={
           <Space>
             <Button type="primary" ghost icon={<CompassIcon />} onClick={() => onGo('flights')}>去航线查询添加</Button>
           </Space>
         }
       >
+        <div style={{ marginBottom: 12 }}>
+          <Space wrap size={8}>
+            <Select
+              style={{ width: 140 }}
+              placeholder="分组"
+              allowClear
+              value={fltGroup || undefined}
+              onChange={(v) => setFltGroup(v || '')}
+              options={groupFilterOptions.map((g) => ({ value: g, label: g }))}
+            />
+            <Select
+              style={{ width: 150 }}
+              placeholder="出发地"
+              allowClear
+              showSearch
+              value={fltFrom || undefined}
+              onChange={(v) => setFltFrom(v || '')}
+              options={[...new Set((tasks || []).map((t) => `${t.from_city}（${t.from_code}）`).filter(Boolean))].sort().map((v) => ({ value: v.split('（')[1].replace('）', ''), label: v }))}
+            />
+            <Select
+              style={{ width: 150 }}
+              placeholder="到达地"
+              allowClear
+              showSearch
+              value={fltTo || undefined}
+              onChange={(v) => setFltTo(v || '')}
+              options={[...new Set((tasks || []).map((t) => `${t.to_city}（${t.to_code}）`).filter(Boolean))].sort().map((v) => ({ value: v.split('（')[1].replace('）', ''), label: v }))}
+            />
+            <Select
+              style={{ width: 110 }}
+              placeholder="状态"
+              allowClear
+              value={fltStatus || undefined}
+              onChange={(v) => setFltStatus(v || '')}
+              options={[
+                { value: 'enabled', label: '监控中' },
+                { value: 'disabled', label: '已停止' },
+              ]}
+            />
+            <Select
+              style={{ width: 110 }}
+              placeholder="档位"
+              allowClear
+              value={fltProduct || undefined}
+              onChange={(v) => setFltProduct(v || '')}
+              options={[
+                { value: '666', label: '666' },
+                { value: '2666', label: '2666' },
+              ]}
+            />
+            <DatePicker
+              style={{ width: 150 }}
+              placeholder="监控日期"
+              value={fltDate ? dayjs(fltDate) : null}
+              onChange={(d) => setFltDate(d ? d.format('YYYY-MM-DD') : '')}
+            />
+            <DatePicker
+              style={{ width: 150 }}
+              placeholder="添加日期"
+              value={fltCreated ? dayjs(fltCreated) : null}
+              onChange={(d) => setFltCreated(d ? d.format('YYYY-MM-DD') : '')}
+            />
+            <Button size="small" onClick={resetFilters}>重置</Button>
+          </Space>
+        </div>
         <Table
           rowKey={(_, i) => i}
           size="middle"
           pagination={false}
-          dataSource={tasks}
+          dataSource={filteredTasks}
           columns={columns}
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <Empty description="还没有监控任务">
+              <Empty description={fltGroup || fltFrom || fltTo || fltStatus || fltProduct || fltDate || fltCreated ? '没有符合条件的监控任务，换个筛选条件试试' : '还没有监控任务'}>
                 <Button type="primary" icon={<CompassIcon />} onClick={() => onGo('flights')}>
                   去航线查询添加
                 </Button>
@@ -1954,7 +2070,15 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
   const [stopsInfo, setStopsInfo] = useState(null)
   const [timesMap, setTimesMap] = useState(null) // 实时起降时刻/航站楼（查价后覆盖底表静态 CSV 时刻）
   const [seatsInfo, setSeatsInfo] = useState(null) // 实时余票/舱位（按档位）
+  const [taxesInfo, setTaxesInfo] = useState(null) // 实时税费（按档位，normal/plus）
   const [calRec, setCalRec] = useState(null)
+  // 实时查价弹窗（操作列「实时查询」按钮）：二次确认 + 差价详情
+  const [rtRow, setRtRow] = useState(null) // 当前实时查询的行（null=关闭）
+  const [rtDate, setRtDate] = useState(null) // 弹窗内选择的查询日期
+  const [rtResult, setRtResult] = useState(null) // 该行最近一次实时查询结果（含 prices/stops/times/seats/taxes）
+  const [rtQueried, setRtQueried] = useState(false) // 该行本次会话是否已实时查过
+  const [rtKey, setRtKey] = useState('') // 已查过的行标识（航班号|日期），用于再次打开直接展示已有结果
+  const [rtLoading, setRtLoading] = useState(false)
   // 前端查价频控锁（防风控）：发起查价后锁定 priceQuery.min_interval 秒，避免连点
   const [priceLockUntil, setPriceLockUntil] = useState(0)
   // 出发/到达联动选项（基于当前筛选条件可搜到的航线两端城市）
@@ -1967,6 +2091,8 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
   const [batchMinSeats, setBatchMinSeats] = useState(0) // 0=不限
   const [batchCabins, setBatchCabins] = useState([]) // 舱位白名单，空=不限
   const [batchTier, setBatchTier] = useState([]) // 档位条件多选白名单：666/2666/66666；空数组=不限（全部档位）
+  const [batchGroup, setBatchGroup] = useState('') // 转监控分组：空=未分组，或选择/自定义
+  const [groupOptions, setGroupOptions] = useState([]) // 已有分组选项（从监控任务列表提取）
   const [batchSummary, setBatchSummary] = useState(null)
   const [batchMode, setBatchMode] = useState('single') // 弹窗标题模式：single=转为监控任务 / batch=批量转为监控任务
   // 「未选日期」提示：用户可关闭，下次查询（重新触发该逻辑）时再出现
@@ -2036,6 +2162,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
     setStopsInfo(null)
     setTimesMap(null)
     setSeatsInfo(null)
+    setTaxesInfo(null)
     setPriceTried(false)
     setSelKeys([])
     setDateWarnDismissed(false)
@@ -2077,6 +2204,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
               setStopsInfo(p.stops || null)
               setTimesMap(p.times || null)
               setSeatsInfo(p.seats || null)
+              setTaxesInfo(p.taxes || null)
             }
           } catch (e) {
             if (e.status === 429 && e.retry_after) {
@@ -2096,7 +2224,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
   }
 
   // 按「航线+航班号+起降时刻」分组生成弹窗清单：同一天内多个起飞时间的航班各自成组
-  const openBatch = (keys) => {
+  const openBatch = async (keys) => {
     const recs = (result?.records || []).filter((_, i) => keys.includes(i))
     if (!recs.length) return
     const groups = []
@@ -2145,6 +2273,14 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
     setBatchMinSeats(0)
     setBatchCabins([])
     setBatchTier([])
+    setBatchGroup('')
+    // 已有分组选项：从当前监控任务列表提取（传 props.data?.tasks 由 App 传入）
+    try {
+      const st = await api.state()
+      const tasks = st.tasks || []
+      const groups = [...new Set(tasks.map((t) => t.group || '未分组').filter(Boolean))]
+      setGroupOptions(groups)
+    } catch (e) { /* 拉取失败不影响转监控 */ }
     setBatchOpen(true)
   }
 
@@ -2162,6 +2298,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
           flight_no: row.flight_no || '',
           dep_time: row.dep_time || '',
           arr_time: row.arr_time || '',
+          group: batchGroup,
         }
         // 余票/舱位监控条件：至少 N 张（≥2 才显式写入，1/不限=默认）+ 舱位白名单
         if (batchMinSeats >= 2) item.min_seats = batchMinSeats
@@ -2194,6 +2331,102 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
     setSelKeys([index])
     openBatch([index])
   }
+
+  // 打开「实时查询」弹窗：单日直接用该日；区间/不限需先选日期（二次确认）
+  const openRtQuery = (rec) => {
+    // 已查过同一行同一日期：直接展示已有结果（C3），否则重置为全新查询
+    const key = `${rec.flight_no || ''}|${watch?.dateMode === 'single' && watch.date ? watch.date.format('YYYY-MM-DD') : ''}`
+    setRtRow(rec)
+    setRtLoading(false)
+    if (rtKey === key && rtResult) {
+      setRtQueried(true)
+      return
+    }
+    setRtResult(null)
+    setRtQueried(false)
+    if (watch?.dateMode === 'single' && watch.date) {
+      setRtDate(watch.date.format('YYYY-MM-DD'))
+    } else if (watch?.dateMode === 'range' && watch.dateRange && watch.dateRange.length === 2) {
+      // 区间：预选区间内第一个可飞日期
+      const [a, b] = watch.dateRange
+      const pool = (Array.isArray(rec.effective_dates) ? expandRecordDates([rec]) : [])
+        .filter((d) => d >= a.format('YYYY-MM-DD') && d <= b.format('YYYY-MM-DD'))
+      setRtDate(pool[0] || a.format('YYYY-MM-DD'))
+    } else {
+      setRtDate('')
+    }
+  }
+
+  // 弹窗内执行实时查询（单日/已选日期直接查）
+  const runRtQuery = async (force) => {
+    if (!rtRow || !rtDate) {
+      msg.warning('请先选择查询日期。')
+      return
+    }
+    if (rtQueried && !force) {
+      // 已查过一次：直接展示已有结果，不重复请求（除非点「再次查询」）
+      return
+    }
+    setRtLoading(true)
+    setErrMsg('')
+    try {
+      const from = cityNameOf(rtRow.origin.city)
+      const to = cityNameOf(rtRow.dest.city)
+      const p = await api.flightPrices({ from, to, date: rtDate })
+      if (p.disabled) {
+        setErrMsg(p.prices?.normal?.note || '实时查价已关闭（防风控）。')
+      } else {
+        setRtResult(p)
+        setRtQueried(true)
+        setRtKey(`${rtRow.flight_no || ''}|${rtDate}`)
+        // 同步回主列表（当前行航班号匹配时显示价格/税费/经停）
+        setPrices(p.prices)
+        setStopsInfo((old) => ({ ...(old || {}), ...(p.stops || {}) }))
+        setTimesMap((old) => ({ ...(old || {}), ...(p.times || {}) }))
+        setSeatsInfo((old) => ({
+          ...(old || { normal: {}, plus: {} }),
+          normal: { ...(old?.normal || {}), ...(p.seats?.normal || {}) },
+          plus: { ...(old?.plus || {}), ...(p.seats?.plus || {}) },
+        }))
+        setTaxesInfo((old) => ({
+          ...(old || { normal: {}, plus: {} }),
+          normal: { ...(old?.normal || {}), ...(p.taxes?.normal || {}) },
+          plus: { ...(old?.plus || {}), ...(p.taxes?.plus || {}) },
+        }))
+        msg.success(`实时查询完成：${rtRow.flight_no || `${rtRow.origin.iata}→${rtRow.dest.iata}`}（${rtDate}）`)
+      }
+    } catch (e) {
+      setErrMsg(e.message)
+    } finally {
+      setRtLoading(false)
+    }
+  }
+
+  // 弹窗详情：票面价/档位/查询时间/会员档位/舱位余量/总票数
+  const rtDetail = (() => {
+    if (!rtRow || !rtResult) return null
+    const fl = rtRow.flight_no
+    const parts = []
+    for (const ft of ['normal', 'plus']) {
+      const p = rtResult.prices?.[ft]
+      const price = p?.prices?.[fl]
+      if (price == null) continue
+      const tax = rtResult.taxes?.[ft]?.[fl]
+      const seats = rtResult.seats?.[ft]?.[fl]
+      const stop = rtResult.stops?.[fl]
+      parts.push({
+        ft,
+        label: ft === 'plus' ? '优惠价（PLUS 档）' : '原价（普通档）',
+        price,
+        tax,
+        queried_at: p?.queried_at || '',
+        tiers: p?.tiers || (rtResult.prices?.[ft]?.tiers),
+        seats,
+        stop,
+      })
+    }
+    return parts
+  })()
 
   const columns = [
     { title: '航班号', dataIndex: 'flight_no', width: 110, fixed: freezeQuery ? 'left' : undefined, render: (v) => <span className="mono">{v}</span> },
@@ -2276,7 +2509,17 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
         return <Typography.Text type="secondary">—</Typography.Text>
       },
     },
-    { title: '班期', dataIndex: 'days', width: 120, render: fmtDays },
+    {
+      title: '班期', dataIndex: 'days', width: 150,
+      render: (v, r) => (
+        <Space direction="vertical" size={2} style={{ lineHeight: 1.4 }}>
+          <span className="mono">{fmtDays(v)}</span>
+          <Button size="small" type="text" icon={<CalendarIcon />} onClick={() => setCalRec(r)} style={{ padding: 0, height: 'auto' }}>
+            班期日历
+          </Button>
+        </Space>
+      ),
+    },
     {
       title: '首班', key: 'first_date', width: 80,
       render: (_, r) => {
@@ -2284,7 +2527,37 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
         return first ? <span className="mono">{first.slice(5)}</span> : '—'
       },
     },
-    { title: '日期', dataIndex: 'effective_dates', width: 180, render: fmtDateRanges },
+    {
+      title: '日期', key: 'date_range', width: 180,
+      render: (_, r) => {
+        // 跟随筛选：单日→只显示该单日（在班期/放票区间内则显示，否则提示不可选）；
+        // 区间→显示筛选区间与该行放票区间的交集；不限→显示完整放票区间。
+        const ranges = Array.isArray(r.effective_dates) ? r.effective_dates : []
+        const days = Array.isArray(r.days) ? r.days : []
+        const mode = watch?.dateMode
+        if (mode === 'single' && watch.date) {
+          const d = watch.date.format('YYYY-MM-DD')
+          // dayjs 核心无 isoWeekday：day() 周日=0…周六=6，换算为 周一=1…周日=7
+          const iso = dayjs(d).day() === 0 ? 7 : dayjs(d).day()
+          const ok = (days.length ? days.includes(iso) : true) && ranges.some(([a, b]) => d >= String(a).slice(0, 10) && d <= String(b).slice(0, 10))
+          return ok
+            ? <Tag color="green" className="mono">{d}</Tag>
+            : <Typography.Text type="secondary" style={{ fontSize: 12 }}>不在可飞范围</Typography.Text>
+        }
+        if (mode === 'range' && watch.dateRange && watch.dateRange.length === 2) {
+          const [a, b] = watch.dateRange
+          const aStr = a.format('YYYY-MM-DD')
+          const bStr = b.format('YYYY-MM-DD')
+          const merged = mergeRanges(ranges)
+          const clipped = merged
+            .map(([s, e]) => [s > aStr ? s : aStr, e < bStr ? e : bStr])
+            .filter(([s, e]) => s <= e)
+          if (!clipped.length) return <Typography.Text type="secondary" style={{ fontSize: 12 }}>区间内无可飞日期</Typography.Text>
+          return <span className="mono" style={{ fontSize: 12 }}>{fmtDateRanges(clipped)}</span>
+        }
+        return fmtDateRanges(ranges)
+      },
+    },
     {
       title: '档位', dataIndex: 'product', width: 130,
       render: (v) => {
@@ -2316,38 +2589,28 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
       },
     },
     {
-      title: '余票/舱位', key: 'seats', width: 180, fixed: freezeQuery ? 'right' : undefined,
+      title: '税费', key: 'tax', width: 90, fixed: freezeQuery ? 'right' : undefined,
       render: (_, r) => {
         if (priceLoading) return <Spin size="small" />
-        const s = seatsInfo?.plus?.[r.flight_no] || seatsInfo?.normal?.[r.flight_no]
-        if (!s) {
-          return priceTried
-            ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>未查询到</Typography.Text>
-            : <Typography.Text type="secondary">—</Typography.Text>
-        }
-        return (
-          <Space direction="vertical" size={0}>
-            <span><span className="mono" style={{ fontWeight: 600 }}>{s.seats}</span> 张</span>
-            <span>
-              {(s.cabins || []).map((c) => (
-                <Tag
-                  key={c.cabin}
-                  color={Number(c.qty) >= 10 ? 'green' : Number(c.qty) > 0 ? 'blue' : ''}
-                  style={{ marginInlineEnd: 2, fontSize: 11 }}
-                >
-                  {c.cabin}×{c.qty}
-                </Tag>
-              ))}
-            </span>
-          </Space>
-        )
+        // 优先实时查询到的税费（normal 档优先，其次 plus）；否则用观测/底表里固化过的最新税费
+        const rtTax = taxesInfo?.normal?.[r.flight_no] ?? taxesInfo?.plus?.[r.flight_no]
+        const v = rtTax ?? r.tax
+        if (v != null) return <span className="mono">¥{v}</span>
+        if (priceTried) return <Typography.Text type="secondary" style={{ fontSize: 12 }}>未查询到</Typography.Text>
+        return <Typography.Text type="secondary">—</Typography.Text>
       },
     },
     {
-      title: '操作', key: 'op', width: 170, fixed: freezeQuery ? 'right' : undefined,
+      title: '操作', key: 'op', width: 200, fixed: freezeQuery ? 'right' : undefined,
       render: (_, r, index) => (
         <Space size={4} wrap>
-          <Button size="small" icon={<CalendarIcon />} onClick={() => setCalRec(r)}>班期日历</Button>
+          <Button
+            size="small"
+            icon={<SearchIcon />}
+            onClick={() => openRtQuery(r)}
+          >
+            实时查询
+          </Button>
           <Button size="small" type="primary" ghost icon={<PlusIcon />} onClick={() => goMonitor(r, index)}>
             转为监控任务
           </Button>
@@ -2418,7 +2681,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
             <Col xs={24} lg={6}>
               <Form.Item label=" " colon={false}>
                 <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-                  <Button onClick={() => { form.resetFields(); setResult(null); setErrMsg(''); setPrices(null); setStopsInfo(null); setTimesMap(null); setSeatsInfo(null); setPriceTried(false); setSelKeys([]) }}>清空</Button>
+                  <Button onClick={() => { form.resetFields(); setResult(null); setErrMsg(''); setPrices(null); setStopsInfo(null); setTimesMap(null); setSeatsInfo(null); setTaxesInfo(null); setPriceTried(false); setSelKeys([]) }}>清空</Button>
                   <Button type="primary" htmlType="submit" loading={loading} icon={<CompassIcon />}>查询</Button>
                 </Space>
               </Form.Item>
@@ -2505,6 +2768,21 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
       >
         <Row gutter={8} style={{ marginBottom: 12 }}>
           <Col span={8}>
+            <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>监控分组（可选/自定义）</div>
+            <Select
+              style={{ width: '100%' }}
+              placeholder="未分组"
+              allowClear
+              showSearch
+              value={batchGroup || undefined}
+              onChange={setBatchGroup}
+              options={groupOptions.map((g) => ({ value: g, label: g }))}
+              tokenSeparators={[',', '，']}
+              mode="tags"
+              maxTagCount="responsive"
+            />
+          </Col>
+          <Col span={8}>
             <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>档位条件 · 多选（空=不限）</div>
             <Select
               mode="multiple"
@@ -2525,7 +2803,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
               maxTagCount="responsive"
             />
           </Col>
-          <Col span={7}>
+          <Col span={8}>
             <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>余票条件 · 至少 N 张才提醒</div>
             <Select
               style={{ width: '100%' }}
@@ -2540,7 +2818,9 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
               ]}
             />
           </Col>
-          <Col span={9}>
+        </Row>
+        <Row gutter={8} style={{ marginBottom: 12 }}>
+          <Col span={24}>
             <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>舱位白名单（多选/手输，空=不限舱位）</div>
             <Select
               mode="tags"
@@ -2599,6 +2879,106 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
         destroyOnClose
       >
         {calRec && <ScheduleCalendar rec={calRec} />}
+      </Modal>
+
+      {/* 实时查价弹窗：二次确认 + 差价详情 */}
+      <Modal
+        open={!!rtRow}
+        title={rtRow ? `实时查询：${rtRow.flight_no || '—'}　${cityWithProvince(rtRow.origin.city)} → ${cityWithProvince(rtRow.dest.city)}` : ''}
+        width={640}
+        okText={rtQueried ? '再次查询' : '开始查询'}
+        cancelText="关闭"
+        confirmLoading={rtLoading}
+        onOk={() => runRtQuery(true)}
+        onCancel={() => setRtRow(null)}
+        destroyOnClose
+      >
+        {rtRow && (
+          <div>
+            <div style={{ marginBottom: 12 }}>
+              <Space wrap>
+                <span className="muted" style={{ fontSize: 12 }}>查询日期</span>
+                <DatePicker
+                  value={rtDate ? dayjs(rtDate) : null}
+                  disabledDate={todayDisabled}
+                  style={{ width: 200 }}
+                  onChange={(d) => setRtDate(d ? d.format('YYYY-MM-DD') : '')}
+                />
+                {watch?.dateMode === 'single' && watch.date && (
+                  <Tag color="blue">{watch.date.format('YYYY-MM-DD')}（筛选单日）</Tag>
+                )}
+              </Space>
+            </div>
+            {rtQueried && !rtResult && (
+              <Alert type="info" showIcon style={{ marginBottom: 12 }}
+                message="该航线已实时查询过，直接展示已有结果；如需刷新请点「再次查询」。" />
+            )}
+            {!rtResult && !rtLoading && (
+              <div className="muted" style={{ fontSize: 12, marginBottom: 12 }}>
+                点击「开始查询」调用官方查价接口查询该日期的原价/优惠价、税费、经停与舱位余量。
+                {watch?.dateMode !== 'single' && '（当前筛选不是单日，请先选择要查询的日期）'}
+              </div>
+            )}
+            {rtLoading && <Spin tip="查询中…" style={{ display: 'block', margin: '24px 0' }} />}
+            {errMsg && <Alert type="error" showIcon style={{ marginBottom: 12 }} message={errMsg} />}
+            {rtDetail && rtDetail.length > 0 && (
+              <Table
+                rowKey="ft"
+                size="small"
+                pagination={false}
+                dataSource={rtDetail}
+                columns={[
+                  { title: '档位', dataIndex: 'label', width: 140 },
+                  {
+                    title: '票面价', dataIndex: 'price', width: 100,
+                    render: (v) => <span className="mono" style={{ fontWeight: 600 }}>¥{v}</span>,
+                  },
+                  {
+                    title: '税费', dataIndex: 'tax', width: 80,
+                    render: (v) => (v != null ? <span className="mono">¥{v}</span> : <Typography.Text type="secondary">—</Typography.Text>),
+                  },
+                  {
+                    title: '总价', key: 'total', width: 90,
+                    render: (_, row) => {
+                      const total = Number(row.price) + Number(row.tax || 0)
+                      return <span className="mono" style={{ color: 'var(--color-low-price)', fontWeight: 600 }}>¥{total}</span>
+                    },
+                  },
+                  {
+                    title: '会员档位', dataIndex: 'tiers', width: 110,
+                    render: (v) => {
+                      const list = v || []
+                      if (!list.length) return <Typography.Text type="secondary">—</Typography.Text>
+                      return list.map((p) => <Tag key={p} color="gold" style={{ marginInlineEnd: 4 }}>{p}</Tag>)
+                    },
+                  },
+                  {
+                    title: '舱位余量/总票数', dataIndex: 'seats', width: 150,
+                    render: (s) => {
+                      if (!s) return <Typography.Text type="secondary">—</Typography.Text>
+                      const cabins = s.cabins || []
+                      return (
+                        <Space direction="vertical" size={0}>
+                          <span><span className="mono" style={{ fontWeight: 600 }}>{s.seats}</span> 张</span>
+                          {cabins.length > 0 && (
+                            <span>
+                              {cabins.map((c) => (
+                                <Tag key={c.cabin} style={{ marginInlineEnd: 2, fontSize: 11 }}>{c.cabin}×{c.qty}</Tag>
+                              ))}
+                            </span>
+                          )}
+                        </Space>
+                      )
+                    },
+                  },
+                ]}
+              />
+            )}
+            {rtResult && (!rtDetail || rtDetail.length === 0) && (
+              <Alert type="info" showIcon message="该航班当天未查到价格（可能售罄或航线不存在）。" />
+            )}
+          </div>
+        )}
       </Modal>
     </div>
   )
@@ -2669,7 +3049,6 @@ const appTheme = (dark) => ({
   },
   components: {
     Button: { fontWeight: 600 },
-    Card: { borderRadiusLG: 14 },
     Card: { borderRadiusLG: 12 },
     Menu: { itemBorderRadius: 8, itemHeight: 40, horizontalItemBorderRadius: 8 },
     Table: { headerBg: dark ? '#1D2630' : '#F1F4F9' },

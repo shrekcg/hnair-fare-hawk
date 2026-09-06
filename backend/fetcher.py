@@ -1145,6 +1145,10 @@ def _request_price(profile: Dict[str, Any]) -> "tuple[str, List[Dict[str, Any]]]
             "flight": str(flight_no),
             "price": price,
         }
+        # 税费（机建+燃油等，阶段内相对稳定；查不到时留空，不写 0 避免误导）
+        tax_price = _safe_int(itinerary.get("taxPrice"))
+        if tax_price is not None:
+            result["tax"] = tax_price
         stop_info = _segment_stop_info(segments)
         if stop_info is not None:
             result["stop"] = stop_info

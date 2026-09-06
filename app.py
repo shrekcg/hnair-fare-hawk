@@ -151,11 +151,13 @@ def add_task(
     task_date_end: str = "",
     min_seats: int = 1,
     cabins: Optional[List[str]] = None,
+    group: str = "未分组",
 ) -> None:
     """新增监控任务。task_date_end 为空表示只监控单日。
 
     min_seats：余票达到 N 张才触发（默认 1，即任何有票）；
     cabins：舱位白名单（如 ["B","C"]），命中任一舱位余量之和才算数；空列表=不限舱位。
+    group：任务分组（默认「未分组」，可在转监控时选择/自定义）。
     """
     # PLUS 会员专享：监控的即是 199 元会员价档位（有票即命中），不适用自定义阈值；
     # 只有普通票价任务才使用用户设置的目标价。
@@ -175,6 +177,8 @@ def add_task(
             "enabled": True,
             "min_seats": max(1, int(min_seats or 1)),
             "cabins": _norm_cabins(cabins),
+            "group": str(group or "").strip() or "未分组",
+            "created_at": datetime.now().isoformat(timespec="seconds"),
         }
     )
     tasks["tasks"] = task_list
@@ -355,6 +359,7 @@ def add_tasks_batch(items: List[Dict[str, Any]]) -> Dict[str, Any]:
         if not from_code or not to_code or not dates:
             continue
         product = str(item.get("product", "") or "").strip()
+        group = str(item.get("group", "") or "").strip() or "未分组"
         # 旧单值 tier 兼容：新弹窗已改为多选白名单 tiers（空=不限），旧客户端只发单值
         tier = _norm_tier(item.get("tier"))
         tiers = _norm_tiers(item.get("tiers", item.get("tier")))
@@ -401,6 +406,9 @@ def add_tasks_batch(items: List[Dict[str, Any]]) -> Dict[str, Any]:
                     t[k] = snapshot[k]
             if "stop" not in t and "stop" in snapshot:
                 t["stop"] = snapshot["stop"]
+            if group and t.get("group") != group:
+                # 合并时分组以本次为准（用户转监控时选的分组）
+                t["group"] = group
             if has_seat_cfg:
                 # 同批转的余票/舱位条件一致：显式指定时覆盖（更严格的监控条件生效）
                 t["min_seats"] = norm_min
@@ -420,6 +428,7 @@ def add_tasks_batch(items: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "product": product,
                 "tier": "all" if not tiers else tiers[0],
                 "tiers": tiers,
+                "group": group,
                 "created_at": datetime.now().isoformat(timespec="seconds"),
             }
             for k in ("flight_no", "dep_time", "arr_time"):
@@ -443,7 +452,7 @@ def update_tasks(task_ids: List[str], fields: Dict[str, Any]) -> int:
     """按 id 列表更新任务（前端编辑弹窗；分组行一次更新组内全部任务）。
 
     可改字段：from_code/to_code/dates/flight_no/dep_time/arr_time/
-    tiers（多选白名单，空=不限）/min_seats/cabins。
+    tiers（多选白名单，空=不限）/min_seats/cabins/group。
     保留：id/enabled/target_price/fare_type/created_at。
     返回受影响条数。
     """
@@ -489,6 +498,8 @@ def update_tasks(task_ids: List[str], fields: Dict[str, Any]) -> int:
                 task["min_seats"] = 1
         if "cabins" in fields:
             task["cabins"] = _norm_cabins(fields.get("cabins"))
+        if "group" in fields:
+            task["group"] = str(fields.get("group") or "").strip() or "未分组"
         touched += 1
     if touched:
         _write_json(TASKS_PATH, tasks)

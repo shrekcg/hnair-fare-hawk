@@ -391,6 +391,13 @@ def _build_task_rows(tasks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "stop": stop,
             "target_price": 199,
             "fare_type": "plus",
+            # 分组：组内最新任务的分组（同一分组行应一致；旧任务无分组则归为「未分组」）
+            "group": str((group[0].get("group") if group else "") or "").strip() or "未分组",
+            # 添加时间：组内最早创建时间（YYYY-MM-DD HH:MM:SS，用于筛选）
+            "created_at": min(
+                (str(t.get("created_at", "") or "").strip() for t in group if str(t.get("created_at", "") or "").strip()),
+                default="",
+            ),
             # 档位条件（多选白名单）：组内并集；旧任务只有单值 tier 时并入
             "tiers": sorted({
                 str(x).strip() for t in group
@@ -595,6 +602,7 @@ class Handler(BaseHTTPRequestHandler):
         stops_map: Dict[str, Any] = {}  # 经停/中转信息（来自查询响应自身，不额外请求）
         times_map: Dict[str, Any] = {}  # 实时起降时刻/航站楼（覆盖底表静态 CSV 时刻，仅查价后才有）
         seats_map: Dict[str, Dict[str, Any]] = {"normal": {}, "plus": {}}  # 实时余票/舱位（按档位）
+        taxes_map: Dict[str, Dict[str, int]] = {"normal": {}, "plus": {}}  # 实时税费（按档位）
         for fare_type in ("normal", "plus"):
             curl_key = "plus_curl" if fare_type == "plus" else "normal_curl"
             other_key = "normal_curl" if fare_type == "plus" else "plus_curl"
@@ -621,6 +629,9 @@ class Handler(BaseHTTPRequestHandler):
                 pr = f.get("price")
                 if fl and pr is not None:
                     pmap[fl] = int(pr)
+                # 实时税费：按档位保留每个航班的税费（阶段内稳定，供「税费」列展示）
+                if fl and f.get("tax") is not None:
+                    taxes_map[fare_type][fl] = int(f["tax"])
                 # 实时余票/舱位：按档位保留每个航班的余量与舱位明细
                 if fl and f.get("seats") is not None:
                     seats_map[fare_type][fl] = {
@@ -644,8 +655,18 @@ class Handler(BaseHTTPRequestHandler):
                 times = f.get("times")
                 if fl and isinstance(times, dict) and fl not in times_map:
                     times_map[fl] = times
-            prices[fare_type] = {"status": status, "prices": pmap}
-            # 查询观测回写：把本次查价观测到的实时事实（时刻/航站楼/经停）记入观测库，
+            prices[fare_type] = {"status": status, "prices": pmap, "queried_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+            # 会员专享档位（666/2666/66666）：取该档任一航班解析到的档位列表，供详情弹窗展示
+            tier_set: set[int] = set()
+            for f in fares:
+                for t in (f.get("tiers") or []):
+                    try:
+                        tier_set.add(int(t))
+                    except (TypeError, ValueError):
+                        pass
+            if tier_set:
+                prices[fare_type]["tiers"] = sorted(tier_set)
+            # 查询观测回写：把本次查价观测到的实时事实（时刻/航站楼/经停/税费）记入观测库，
             # 后续 /api/flights/query 会用它覆盖底表静态 CSV/HNA 字段，底表据此渐进更新。
             if fares:
                 try:
@@ -664,6 +685,7 @@ class Handler(BaseHTTPRequestHandler):
             "stops": stops_map,
             "times": times_map,
             "seats": seats_map,
+            "taxes": taxes_map,
         })
 
     def do_POST(self) -> None:  # noqa: N802
@@ -852,6 +874,7 @@ class Handler(BaseHTTPRequestHandler):
             fare_type=fare_type,
             min_seats=min_seats,
             cabins=cabin_raw,
+            group=str(data.get("group", "") or "").strip() or "未分组",
         )
         label = "PLUS专享" if fare_type == "plus" else "普通票价"
         seat_label = f"余票≥{min_seats}张" if min_seats > 1 else ""
@@ -909,6 +932,7 @@ class Handler(BaseHTTPRequestHandler):
                 "flight_no": str(it.get("flight_no", "") or "").strip(),
                 "dep_time": str(it.get("dep_time", "") or "").strip(),
                 "arr_time": str(it.get("arr_time", "") or "").strip(),
+                "group": str(it.get("group", "") or "").strip() or "未分组",
             }
             # 余票/舱位监控条件（弹窗内统一设置）
             if "min_seats" in it:

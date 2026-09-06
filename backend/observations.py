@@ -69,14 +69,16 @@ def record(
     tiers: Optional[List[str]] = None,
     cabins: Optional[List[Dict[str, Any]]] = None,
     seats: Optional[int] = None,
+    tax: Optional[int] = None,
 ) -> bool:
     """写入一条观测。同键同日只更新一次；返回是否真正写入。
 
     价格/档位/舱位/余票等实时信息会组装为 ``price_snapshot`` 一并落库：
     - 带 ``queried_at`` 时效值（本次查询发生时刻），后续查询有内容即覆盖更新；
     - 目的是在风控/停实时查价后仍有历史价格参考；**不影响**时刻/航站楼/经停覆盖逻辑，
-      ``apply_to_record`` 也只消费时刻类字段，价格绝不回写正式底表；
-    - ``price=None`` 表示本次响应未提供价格，保留旧快照不清空。
+      ``apply_to_record`` 也只消费时刻类字段，价格/税费绝不回写正式底表；
+    - ``price=None`` 表示本次响应未提供价格，保留旧快照不清空；
+    - ``tax``（机建+燃油等税费）随快照记录，供前端「税费」列展示；无新值保留旧值。
     """
     if not flight_no or not origin_city or not dest_city:
         return False
@@ -95,6 +97,8 @@ def record(
             snapshot["cabins"] = list(cabins)
         if seats is not None:
             snapshot["seats"] = int(seats)
+        if tax is not None:
+            snapshot["tax"] = int(tax)
     changed = False
     with _lock:
         data = _load_locked(force=True)
@@ -162,6 +166,7 @@ def record_fares(fares: List[Dict[str, Any]], origin_city: str, dest_city: str, 
             tiers=fare.get("tiers"),
             cabins=fare.get("cabins"),
             seats=fare.get("seats"),
+            tax=fare.get("tax"),
         ):
             written += 1
     return written
@@ -190,6 +195,12 @@ def apply_to_record(record_: Dict[str, Any]) -> Dict[str, Any]:
         out["origin"] = {**o, "terminal": obs["dep_terminal"]}
     if obs.get("arr_terminal"):
         out["dest"] = {**de, "terminal": obs["arr_terminal"]}
+    if obs.get("stop"):
+        out["stop"] = obs["stop"]
+    # 价格快照里的税费：最新一次查价记录（阶段内税费稳定，供「税费」列展示）
+    ps = obs.get("price_snapshot") or {}
+    if ps.get("tax") is not None:
+        out["tax"] = ps["tax"]
     if obs.get("observed_at"):
         out["_obs_at"] = obs["observed_at"]
     return out

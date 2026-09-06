@@ -56,6 +56,16 @@ def apply(force: bool = False) -> dict:
         if ob.get("arr_terminal"):
             rec["dest"] = {**de, "terminal": ob["arr_terminal"]}
             touched = True
+        # 经停/中转信息（航段数/经停点明细）属于稳定事实，随观测固化进底表
+        if isinstance(ob.get("stop"), dict):
+            if rec.get("stop") != ob["stop"]:
+                rec["stop"] = ob["stop"]
+                touched = True
+        # 税费：阶段内稳定，最新一次查价值固化（供导出/巡检使用；查询展示层仍走观测实时值）
+        ps = ob.get("price_snapshot") or {}
+        if ps.get("tax") is not None and rec.get("tax") != ps["tax"]:
+            rec["tax"] = ps["tax"]
+            touched = True
         if touched:
             changed += 1
 

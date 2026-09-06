@@ -308,6 +308,7 @@ def test_real_fetch_price_parses_current_response(monkeypatch):
         {
             "flight": "HU7204",
             "price": 199,
+            "tax": 120,
             "stop": {"kind": "direct", "legs": 1, "stops": 0, "via": []},
         }
     ]
