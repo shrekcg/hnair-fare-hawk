@@ -83,6 +83,7 @@ def main() -> None:
     state = load_state()
     last_node = int(state.get("last_node") or -1)
     known_total = int(state.get("total") or 0)
+    known_done = -1  # 上一次观测的 done，用于检测进度回退（--reset-progress 重扫）
     base_ts: Optional[float] = None
     base_done = 0
 
@@ -101,12 +102,17 @@ def main() -> None:
             time.sleep(args.interval)
             continue
 
-        # --reset-progress 重扫：进度文件 total 变化即重新记节点
+        # --reset-progress 重扫：进度文件 total 变化，或 done 回退（total 不变但进度清零重扫）都视为重扫，重新记节点
         if known_total and total != known_total:
             print(f"检测到 total 变化（{known_total} → {total}），按重扫处理，节点归零。")
             last_node = -1
             base_ts = None
+        elif known_done >= 0 and done < known_done:
+            print(f"检测到进度回退（{known_done} → {done}），按重扫处理，节点归零。")
+            last_node = -1
+            base_ts = None
         known_total = total
+        known_done = done
 
         now = time.time()
         if base_ts is None:

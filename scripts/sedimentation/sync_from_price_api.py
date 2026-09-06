@@ -62,6 +62,8 @@ from backend.observations import record_fares  # noqa: E402
 from backend.sediment import load_records  # noqa: E402
 
 PROGRESS_FILE = ROOT / "data" / "sediment" / "sync_from_price_api_progress.json"
+IGNORED_FILE = ROOT / "data" / "sediment" / "autoscan_ignored_routes.json"
+FAILED_FILE = ROOT / "data" / "sediment" / "autoscan_failed_routes.json"
 DEFAULT_INTERVAL = 60  # 秒，慢速防抖（60~90 秒更保守）
 LOOKAHEAD_DAYS = 45  # 选日期时向前找班期匹配的窗口（天）
 MAX_FAIL = 6  # 单轮内连续 network 达到该值即暂停本轮
@@ -216,6 +218,40 @@ def save_progress(done: Set[str], failed: Set[str], total: int) -> None:
     PROGRESS_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def save_route_lists(ignored: List[Dict[str, Any]], failed_routes: List[Dict[str, Any]]) -> None:
+    """把「疑似无航线（empty 忽略）」与「真失败待重试」清单落盘，供人工校准。
+
+    忽略清单：查询返回 empty 的航线，大概率是航班变动后航线不存在，试一次即放弃；
+    失败清单：网络/解析/凭证异常未完成的航线，保留供重试与人工核对。
+    """
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    IGNORED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    IGNORED_FILE.write_text(
+        json.dumps(
+            {
+                "updated_at": now,
+                "note": "查询返回 empty（该日无航班/无价格）的航线：大概率是航班变动后航线已不存在，试一次即忽略，未重试。",
+                "routes": ignored,
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    FAILED_FILE.write_text(
+        json.dumps(
+            {
+                "updated_at": now,
+                "note": "网络/解析/凭证异常未完成的航线，保留待重试或人工核对。",
+                "routes": failed_routes,
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+
+
 def notify_done(config: Dict[str, Any], title: str, lines: List[str]) -> Dict[str, bool]:
     """跑完/暂停时推送通知：微信（Server酱）+ 飞书。
 
@@ -248,14 +284,19 @@ def run_round(
     done_set: Set[str],
     failed_set: Set[str],
     args: argparse.Namespace,
+    ignored_routes: Optional[List[Dict[str, Any]]] = None,
+    failed_routes: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[Set[str], Set[str], Dict[str, int], bool]:
     """执行一轮扫描：把 done_set/failed_set 处理完的任务落盘。
 
     返回 (done_set, failed_set, stat, interrupted)：
     - failed_set 为累积集合（历史失败 + 本轮新增），供后续轮次重试并持久化；
     - interrupted=True 表示本轮因连续失败/手动中断提前结束，需等待后重试。
+    - ignored_routes/failed_routes 收集「empty 忽略」与「真失败」航线明细，供人工校准。
     """
     failed = set(failed_set)
+    ignored = list(ignored_routes or [])
+    failed_rts = list(failed_routes or [])
     remaining = [t for t in tasks if t["key"] not in done_set]
     if args.limit > 0:
         remaining = remaining[: args.limit]
@@ -284,6 +325,7 @@ def run_round(
                     if fail_streak >= args.max_fail:
                         print(f"连续 {args.max_fail} 次异常，暂停本轮。进度已保存，supervised 会自动续跑。")
                         save_progress(done_set, failed, len(tasks))
+                        save_route_lists(ignored, failed_rts)
                         if not args.no_notify:
                             lines = [
                                 f"⛔️ 自扫暂停：连续 {args.max_fail} 次异常（凭证失效/接口异常），已保存进度。",
@@ -309,9 +351,26 @@ def run_round(
                     task_ok = True
                     break
                 elif status == "empty":
-                    print(f"[{i}/{len(remaining)}] {from_}→{to_} {date_} empty: 该日无航班/无价格，换下一日期")
-                    time.sleep(args.interval)
-                    continue
+                    # 空数据大概率是航班变动后航线已不存在（而非售罄）：试一次即忽略，
+                    # 标记完成避免反复重试空转；航线记入忽略清单供人工校准。
+                    stat["empty"] += 1
+                    fail_streak = 0
+                    print(f"[{i}/{len(remaining)}] {from_}→{to_} {date_} empty: 该日无航班/无价格，按「疑似无航线」忽略")
+                    ignored.append({
+                        "key": key,
+                        "origin": from_,
+                        "dest": to_,
+                        "origin_city": t["origin_city"],
+                        "dest_city": t["dest_city"],
+                        "weekday": t["weekday"],
+                        "flight_nos": t["flight_nos"],
+                        "tried_date": date_,
+                        "candidate_dates": dates,
+                        "reason": "empty",
+                    })
+                    save_route_lists(ignored, failed_rts)
+                    task_done = True
+                    break  # 不试剩余候选日期，也不重试
                 else:
                     # network/parse 计入风控失败连续计数，达到阈值自动暂停
                     stat[status if status in stat else "empty"] += 1
@@ -320,6 +379,7 @@ def run_round(
                     if fail_streak >= args.max_fail:
                         print(f"连续 {fail_streak} 次未成功，暂停本轮。进度已保存，supervised 会自动续跑。")
                         save_progress(done_set, failed, len(tasks))
+                        save_route_lists(ignored, failed_rts)
                         if not args.no_notify:
                             lines = [
                                 f"⛔️ 自扫暂停：连续 {fail_streak} 次网络/解析失败（限流或网络波动），已保存进度。",
@@ -335,13 +395,24 @@ def run_round(
             if task_ok:
                 done_set.add(key)
             elif task_done:
-                # empty（所有候选日期都无数据）视为业务完成，避免无限重试消耗次数
-                stat["empty"] += 1
+                # empty 视为业务完成（已记入忽略清单），避免无限重试
                 done_set.add(key)
-                print(f"[{i}/{len(remaining)}] {from_}→{to_} 全部 {len(dates)} 个候选日期无数据，已标记完成")
+                print(f"[{i}/{len(remaining)}] {from_}→{to_} 忽略完成（已记入疑似无航线清单）")
             else:
                 # network/parse/error —— 不标记完成，供后续轮次重试
                 failed.add(key)
+                failed_rts.append({
+                    "key": key,
+                    "origin": from_,
+                    "dest": to_,
+                    "origin_city": t["origin_city"],
+                    "dest_city": t["dest_city"],
+                    "weekday": t["weekday"],
+                    "flight_nos": t["flight_nos"],
+                    "candidate_dates": dates,
+                    "reason": "network/parse/error",
+                })
+                save_route_lists(ignored, failed_rts)
                 print(f"[{i}/{len(remaining)}] {from_}→{to_} 未完成（失败待重试）")
 
             save_progress(done_set, failed, len(tasks))
@@ -350,6 +421,7 @@ def run_round(
     except KeyboardInterrupt:
         print("\n手动中断。进度已保存，重跑会续扫未完成航线。")
         save_progress(done_set, failed, len(tasks))
+        save_route_lists(ignored, failed_rts)
         if not args.no_notify:
             lines = [
                 "⏸️ 自扫被手动中断（Ctrl-C），进度已保存。",
@@ -359,6 +431,7 @@ def run_round(
             res = notify_done(config, "海航自扫：已中断", lines)
             print(f"通知: {res}")
         raise SystemExit(130)
+    save_route_lists(ignored, failed_rts)
     return done_set, failed, stat, interrupted
 
 
@@ -411,8 +484,13 @@ def main() -> None:
 
     if args.supervised:
         zero_rounds = 0
+        ignored_routes: List[Dict[str, Any]] = []
+        failed_routes: List[Dict[str, Any]] = []
         while True:
-            done_set, failed_set, stat, interrupted = run_round(config, tasks, done_set, failed_set, args)
+            done_set, failed_set, stat, interrupted = run_round(
+                config, tasks, done_set, failed_set, args,
+                ignored_routes=ignored_routes, failed_routes=failed_routes,
+            )
             remaining_now = [t for t in tasks if t["key"] not in done_set]
             all_done = len(remaining_now) == 0
             print(f"\n本轮统计: {stat}；累计完成 {len(done_set)}/{len(tasks)}")
@@ -420,7 +498,8 @@ def main() -> None:
                 if not args.no_notify:
                     lines = [
                         "✅ 全量航线自扫已完成（supervised 模式，全部任务 completed）。",
-                        f"累计完成 {len(done_set)}/{len(tasks)}；失败 {len(failed_set)} 条（已记录，可重跑重试）。",
+                        f"累计完成 {len(done_set)}/{len(tasks)}；疑似无航线忽略 {len(ignored_routes)} 条；真失败 {len(failed_routes)} 条。",
+                        "忽略/失败清单：data/sediment/autoscan_ignored_routes.json、data/sediment/autoscan_failed_routes.json（供人工校准）。",
                         "下一步：运行 scripts/sedimentation/apply_observations.py 把观测固化进底表。",
                     ]
                     res = notify_done(config, "✅ 海航自扫：全部完成", lines)
@@ -446,7 +525,12 @@ def main() -> None:
         return
 
     # 单轮模式
-    done_set, failed_set, stat, _ = run_round(config, tasks, done_set, failed_set, args)
+    ignored_routes = []
+    failed_routes = []
+    done_set, failed_set, stat, _ = run_round(
+        config, tasks, done_set, failed_set, args,
+        ignored_routes=ignored_routes, failed_routes=failed_routes,
+    )
     print(f"\n本次完成: {stat}")
     remaining_now = [t for t in tasks if t["key"] not in done_set]
     print(f"累计完成 {len(done_set)}/{len(tasks)}；本轮失败待重试: {len(failed_set)} 条")
