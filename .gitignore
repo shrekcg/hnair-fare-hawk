@@ -17,6 +17,7 @@ credentials_cache.json
 *.log
 *.bak
 run_log.txt
+run_log.txt.*
 streamlit.log
 streamlit.out.log
 streamlit.err.log
@@ -53,6 +54,8 @@ data/sediment/snapshots/
 data/sediment/observations.json
 data/sediment/sync_from_price_api_progress.json
 data/sediment/progress_reporter_state.json
+data/sediment/autoscan_failed_routes.json
+data/sediment/autoscan_ignored_routes.json
 
 # 前端评审缓存（工具产物）
 .impeccable/

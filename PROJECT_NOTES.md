@@ -1,7 +1,7 @@
 # 海航监控 · 项目说明与开发约定
 
 > 本文件是本项目（`/Users/Wcg/Desktop/Project_local/海航监控`）的常驻说明，任何 agent 接手前先读我。
-> 更新时间：2026-09-04
+> 更新时间：2026-09-06
 
 ## 一、这是什么
 
@@ -43,7 +43,7 @@ GitHub: huiMiluMilu/hna-hna-low-fare-monitor-skill-shihui，现已大幅自研�
 │   ├── sync_from_price_api_progress.json  # 自扫进度（done/failed/total）
 │   ├── third_party/               # 第三方校正数据 + README
 │   └── snapshots/ versions.json   # 合入快照与版本记录
-├── tests/                  # pytest（当前 180 个）
+├── tests/                  # pytest（当前 181 个）
 ├── city_codes.py           # 城市→三字码
 ├── start_all.sh / stop_all.sh
 ├── requirements.txt
@@ -153,12 +153,22 @@ env -u ELECTRON_RUN_AS_NODE .venv/bin/python daemon.py
 - [x] **监控任务航线/起降时间加粗加深（2026-09-04，纯前端）**：
   - 监控任务表航线列：航班号 600→700、城市名加粗（继承 650）、起降时间 mono 400→650 且显式 `--color-ink`，突出数据重点；仅改该列，总览/查询其他表格不动；浅色/暗色同步生效。
   - 验证：pnpm build OK（index-BsaoFcvD.js）、Playwright 浅/暗实测字重 700/650 与颜色正确。提交见 Git 历史。
+- [x] **第 12 轮迭代（2026-09-06，查询体验 + 监控任务管理大改造，测试 181）**：
+  - **A1 观测库稳定字段固化进底表**：`backend/observations.py` 的 `record()`/`record_fares()` 透传 tax 存 `price_snapshot`；`apply_to_record` 覆盖 stop 并暴露 `tax`；`scripts/sedimentation/apply_observations.py` 固化时把 stop/tax 写回 `flights_normalized.json`（terminal 早已固化）。
+  - **A2/A3 税费链路**：`backend/fetcher.py` fare 结果新增 `tax`（itinerary.taxPrice，查不到留空）；`/api/flights/prices` 返回 `taxes`（按档位 normal/plus）+ `tiers`（会员档位）+ `queried_at`；`/api/flights/query` 记录经观测覆盖后含 `tax` 与 `origin/dest.terminal`（注意字段名是 `origin.terminal` 而非 dep_terminal）；税费阶段内视为稳定，最新查价值写回底表，初始为空则赋值。
+  - **B1/B3 查询结果列**：「班期」列改两行（第一行班期数字、第二行「班期日历」按钮）；删除「余票/舱位」列；新增「税费」列（优先实时税费 normal 档，否则底表 r.tax）；「日期」列跟随筛选：单日→单日（不在班期范围显示「不在可飞范围」）、区间→交集、不限→完整范围。
+  - **B4 优惠价排查结论**：HAK→PEK normal 3-4 航班、plus 仅 1-2 航班有价——接口数据如此（仅部分航班有 PLUS 专享价），**非 bug**。
+  - **C1/C2/C3 实时查询**：操作列「实时查询」按钮（单日直接用该日；区间/不限先选日期）+ 二次确认弹窗；详情表显示 档位/票面价/税费/总价/会员档位/舱位余量+舱位明细/查询时间；C3「已查过一次再点直接展示已有结果，除非点『再次查询』」由 `rtKey`（航班号|日期）机制实现，命中即保留 rtResult 否则重置。
+  - **D1/D2/D3 监控任务分组**：任务新增 `group`（默认「未分组」，批量转监控 Select mode=tags 可自定义）与 `created_at`（组内最早）；`web_api._build_task_rows` 输出两字段；监控任务 tab 新增筛选栏（分组/出发地/到达地/状态/档位/监控日期/添加日期 + 重置）与「分组」「添加时间」列；`app.py` add_task/add_tasks_batch/update_tasks 支持 group，合并时 group 以本次为准。
+  - **前端修复 4 个 bug**（冒烟发现）：`useMemo` 未 import 致全站白屏；`dayjs.isoWeekday()` 未加载插件致单日查询白屏（统一用 `d.day()===0?7:d.day()` 换算，**后续禁用 isoWeekday**）；`openBatch` 缺 async；theme 重复 Card key。
+  - **运维变化**：实时查价防风控 `price_query.min_interval` 当前 30s（config.json），连续点击会 429 提示；杀旧进程后系统**自动拉起**新进程（无需手动 nohup 重启）。
+  - 验证：pytest 181 passed；pnpm build OK（dist/index-DIj74-ul.js）；playwright-core+系统 Chrome 冒烟全过（表格列/班期两行/单日联动/实时查询详情/C3 已有结果/筛选栏，console 0 错误）。提交见 Git 历史。
 
 ### 关键结论（2026-09-02 / 09-03 排查记录）
 
 - [x] **视觉系统对齐「个人工作台 V0.4」（2026-09-04）**：
 
-- [x] **项目开源化（2026-09-05）**：README 改为开源版（统一仓库名 `hnair-fare-hawk`，快速开始指向真实仓库名）、MIT LICENSE、assets/readme/ 截图与 hero/workflow SVG 入库；`config.example.json` 补全为完整开源模板（feishu / notify_channels / price_query / wechat 等，与 app.py DEFAULT_CONFIG 对齐）；源码硬编码凭证排查：票据走 config.json + HNA_* 环境变量兜底，web_api 凭证脱敏，git 历史无凭证提交。验证：pytest 181 passed（16s）。提交 `0b643c9`。待用户授权：GitHub 建仓 + push。
+- [x] **项目开源化（2026-09-05）**：README 改为开源版（统一仓库名 `hnair-fare-hawk`，快速开始指向真实仓库名）、MIT LICENSE、assets/readme/ 截图与 hero/workflow SVG 入库；`config.example.json` 补全为完整开源模板（feishu / notify_channels / price_query / wechat 等，与 app.py DEFAULT_CONFIG 对齐）；源码硬编码凭证排查：票据走 config.json + HNA_* 环境变量兜底，web_api 凭证脱敏，git 历史无凭证提交。验证：pytest 181 passed（16s）。提交 `0b643c9`。**GitHub 已建仓并推送（2026-09-05 完成）**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。
 
 1. **PLUS 抓包接口抓错了**：用户抓的是 `airCtLowFareSearch`（普通低价接口），对该接口 PLUS 查询恒返回 `0903 无航班`。
    **正确的 PLUS 端点固定为 `https://app.hnair.com/ticket/lfs/ffl/airLowFareSearch`**（fetcher 模板里原本就有），
