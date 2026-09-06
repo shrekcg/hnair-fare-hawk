@@ -2450,7 +2450,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
     {
       title: '到达', key: 'dest', width: 170,
       render: (_, r) => {
-        const stop = stopsInfo?.[r.flight_no]
+        const stop = stopsInfo?.[r.flight_no] || r.stop
         const isStopover = !!(stop && stop.kind === 'stopover')
         const rt = timesMap?.[r.flight_no]
         const term = r.dest?.terminal || rt?.arr_terminal
@@ -2482,7 +2482,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
     {
       title: '经停', key: 'stops', width: 180,
       render: (_, r) => {
-        const s = stopsInfo?.[r.flight_no]
+        const s = stopsInfo?.[r.flight_no] || r.stop
         if (!s) return <Typography.Text type="secondary">—</Typography.Text>
         if (s.kind === 'direct') return <Tag color="green">直飞</Tag>
         if (s.kind === 'stopover') {
@@ -2738,7 +2738,7 @@ function FlightQuery({ msg, onChanged, onGo, priceQuery, tierBlockRules }) {
               message={null}
               description={
                 <span style={{ fontSize: 12 }}>
-                  已选择日期的前提下才能查询原价/优惠价与经停信息。当前未选择日期，结果列表仅展示静态航班信息（航司/班期/档位）。选择单日后重新查询即可看到实时价格与经停。
+                  选择单日后才能查询原价/优惠价；区间或不限日期时，结果列表仍展示底表已沉淀的航班基础信息（航司/班期/起降时刻/航站楼/经停）。
                 </span>
               }
             />

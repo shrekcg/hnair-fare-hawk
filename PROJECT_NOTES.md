@@ -170,6 +170,10 @@ env -u ELECTRON_RUN_AS_NODE .venv/bin/python daemon.py
   - **前端修复 4 个 bug**（冒烟发现）：`useMemo` 未 import 致全站白屏；`dayjs.isoWeekday()` 未加载插件致单日查询白屏（统一用 `d.day()===0?7:d.day()` 换算，**后续禁用 isoWeekday**）；`openBatch` 缺 async；theme 重复 Card key。
   - **运维变化**：实时查价防风控 `price_query.min_interval` 当前 30s（config.json），连续点击会 429 提示；杀旧进程后系统**自动拉起**新进程（无需手动 nohup 重启）。
   - 验证：pytest 181 passed；pnpm build OK（dist/index-DIj74-ul.js）；playwright-core+系统 Chrome 冒烟全过（表格列/班期两行/单日联动/实时查询详情/C3 已有结果/筛选栏，console 0 错误）。提交见 Git 历史。
+- [x] **第 13 轮补丁（2026-09-06，纯前端）**：
+  - 修复航线查询在「不限/区间」筛选下经停列和到达地「经」标识为空的问题：无实时查价结果时回退使用底表已固化的 `r.stop`，单日实时结果仍优先覆盖。
+  - 未改变价格、税费、余票或实时查价行为；提示文案同步说明区间/不限仍展示底表基础事实。
+  - 验证：`pnpm build` 成功；Playwright + 系统 Chrome 以深圳→上海检查「不限/区间」均显示直飞/经停标识，控制台无错误。
 
 ### 关键结论（2026-09-02 / 09-03 排查记录）
 
