@@ -2,7 +2,7 @@
 
 > 用法：把下面整段（含「【粘贴开始】…【粘贴结束】」之间内容）直接粘贴给接手 agent 作为第一轮 prompt，
 > 或由用户在对话里 @ 新 agent 并发送本文件路径让其先读。
-> 更新：2026-09-06（第 12 轮迭代收尾后）。
+> 更新：2026-09-06（第 13 轮基础事实自动固化）。
 
 【粘贴开始】
 
@@ -24,7 +24,7 @@
 - 每轮收尾：更新 README（结构性变化）/ PROJECT_NOTES（进度条目）/ AGENT_HANDOFF（§1 快照与机制如有变化），并更新 agent 侧记忆；然后 git 提交，最后 `git status` 干净；远端已配置（origin=shrekcg/hnair-fare-hawk），正常迭代后可 `git push`。
 - 敏感约束：任何输出不回显完整凭证（SendKey 掩码、AppSecret 永不回显、票据摘要去 query）；不读 `.project_config.toml` / `.vault.toml`。
 
-**当前基线（2026-09-06，第 12 轮迭代后）**：pytest 181 passed；pnpm build 产物 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`；git HEAD `8cc1577`（feat: 第 12 轮迭代）+ 紧随的 docs 交接提交（以 `git log` 为准）。
+**当前基线（2026-09-06，第 13 轮进行中）**：pytest 181 passed；pnpm build 产物 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`；基础事实自动固化已接入实时查价、daemon 和自扫，已有观测回填 1424 条；git HEAD 以 `git log` 为准。
 
 **第 12 轮已实现（改动前先了解，避免破坏）**
 - 税费链路：`/api/flights/prices` 返回 `taxes`(按档位)/`tiers`/`queried_at`；查询记录含 `tax` 与 `origin.terminal`/`dest.terminal`（不是 dep_terminal）；税费阶段内稳定，最新查价值由 `apply_observations.py` 固化进底表。
@@ -36,6 +36,7 @@
 **当前遗留（详见 AGENT_HANDOFF.md §7）**
 - 自扫已跑完（1298 任务 done 1234 / failed 64），failed 清单 `data/sediment/autoscan_failed_routes.json`（不入库），是否补扫待用户拍板；57 条疑似失效航线分析在根目录 `疑似失效航线.md`（未入库）。
 - 实时查价防风控 30s（`price_query.min_interval`），连续点击 429 属预期。
+- 基础事实（起降时刻/航站楼/经停）会在实时查价成功后自动固化到底表；价格/档位/舱位/余票仍不入底表；观测到但底表不存在的航班不自动新增。
 - 优惠价（PLUS 档）仅部分航班有价是接口数据正常（B4 已确认非 bug）。
 
 开始工作后，按用户指令执行；每轮交付用中文，结论先行，复杂任务收尾四段：做了什么 / 验证了什么 / 遗留限制与风险 / 是否更新了记忆。

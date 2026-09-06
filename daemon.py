@@ -14,6 +14,7 @@ import portalocker
 from backend.channels import build_confirm_card, notify_channels
 import backend.feishu_ws as feishu_ws  # noqa: E402
 from backend.fetcher import TokenExpiredError, fetch_price_status
+from backend.observations import record_fares
 from backend.notifier import (
     send_price_alert,
     send_token_expired_alert,
@@ -22,6 +23,7 @@ from backend.notifier import (
 from backend.scheduler import get_next_interval_seconds
 from backend.state import AlertStateManager
 from city_codes import code_to_city_only
+from scripts.sedimentation.apply_observations import apply as apply_observations
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
@@ -515,6 +517,13 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
                 if not reuse:
                     append_log("接口正常返回但无可用航班（无票或价格不可购）。")
                 continue
+
+            if not reuse:
+                try:
+                    record_fares(fares, from_city, to_city, observed_at=date)
+                    apply_observations(quiet=True)
+                except Exception as exc:  # noqa: BLE001 基础事实固化失败不阻断监控
+                    append_log(f"基础航班事实固化失败：{exc}")
 
             # 取到价格：任务恢复，清零退避计数。
             if not reuse:

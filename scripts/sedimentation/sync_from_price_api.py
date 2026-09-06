@@ -60,6 +60,7 @@ sys.path.insert(0, str(ROOT))
 from backend.fetcher import fetch_price_status  # noqa: E402
 from backend.observations import record_fares  # noqa: E402
 from backend.sediment import load_records  # noqa: E402
+from scripts.sedimentation.apply_observations import apply as apply_observations  # noqa: E402
 
 PROGRESS_FILE = ROOT / "data" / "sediment" / "sync_from_price_api_progress.json"
 IGNORED_FILE = ROOT / "data" / "sediment" / "autoscan_ignored_routes.json"
@@ -341,12 +342,14 @@ def run_round(
                 if status == "ok" and fares:
                     try:
                         written = record_fares(fares, t["origin_city"], t["dest_city"], observed_at=date_)
+                        apply_result = apply_observations(quiet=True)
                     except Exception as exc:  # noqa: BLE001
                         print(f"[{i}/{len(remaining)}] {from_}→{to_} 写观测失败: {exc}")
                         written = 0
+                        apply_result = {"changed": 0}
                     stat["ok"] += 1
                     fail_streak = 0
-                    print(f"[{i}/{len(remaining)}] {from_}→{to_} {date_} ok: {len(fares)} 条航班，新观测 {written} 条")
+                    print(f"[{i}/{len(remaining)}] {from_}→{to_} {date_} ok: {len(fares)} 条航班，新观测 {written} 条，底表更新 {apply_result.get('changed', 0)} 条")
                     task_done = True
                     task_ok = True
                     break

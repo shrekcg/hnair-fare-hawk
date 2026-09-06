@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 项目快照（2026-09-06，第 12 轮迭代收尾后）
+## 1. 项目快照（2026-09-06，第 13 轮迭代进行中）
 
 - **是什么**：海航随心飞（666/2666 会员专享价）机票低价监控 + 航线查询控制台。监控任务命中低价（≤199 元）自动推微信/飞书等渠道通知；航线查询基于底表静态数据 + 官方实时查价（原价/优惠价/税费/经停/余票）。
 - **路径**：`/Users/Wcg/Desktop/Project_local/海航监控`（用户桌面，会持续迭代）
@@ -19,6 +19,7 @@
   - 进度汇报 watchdog：bash 87814 + Python 87896（`progress_reporter.py --interval 60`，last_node=9 接近完成）
 - **git HEAD**：`8cc1577`（feat: 第 12 轮迭代 — 税费固化/班期两行/实时查价弹窗/监控任务分组筛选）；紧随其后的 docs 交接提交见 `git log --oneline -5`。本轮另含 `3f0ddc9`（fix: 自扫 watchdog 进度回退自愈 + empty 航线试一次即忽略）
 - **验证基线**：pytest 181 passed（约 17s）；`pnpm build` OK，当前产物 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`（dist 不入库，构建产物覆盖即生效，前端改动**无需重启 web_api**）
+- **基础事实固化**：实时查价、daemon 监控和自扫成功后自动把匹配底表航班的起降时刻、出发/到达航站楼、经停类型与明细固化到底表；价格、会员档位、舱位和余票仍只留在观测快照。已有观测回填已更新 1424 条底表记录，快照位于被忽略的 `data/sediment/snapshots/`。
 - **开源化状态（已完成）**：README 已改为开源版并统一仓库名 `hnair-fare-hawk`；MIT LICENSE + assets/readme/ 截图已入库；`config.example.json` 已补全为完整模板。**GitHub 已建仓并推送**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。源码无硬编码凭证。
 
 ---
@@ -36,7 +37,7 @@
 | `backend/fetcher.py` | 海航官方接口：抓包模板、签名 `_make_hnair_sign`、票据派生、经停识别、余票/舱位、税费 tax |
 | `backend/sediment.py` | 底表只读查询（懒加载缓存）：`query()`/`options()`/`meta()`/档位×日期规则 `tier_block_rules()` 等 |
 | `backend/city_codes.py` / `observations.py` / `third_party.py` / `channels.py` / `feishu_ws.py` | 城市码、实时观测覆盖、第三方校正、多渠道通知、飞书长连接 |
-| `scripts/sedimentation/` | 底表构建/更新管线：`build_normalized.py`、`load_hna666.py`、`compare.py`、`update.py`、`sync_from_price_api.py`（免费自扫）、`apply_observations.py`、`sync_third_party.py` |
+| `scripts/sedimentation/` | 底表构建/更新管线：`build_normalized.py`、`load_hna666.py`、`compare.py`、`update.py`、`sync_from_price_api.py`（免费自扫并自动固化）、`apply_observations.py`、`sync_third_party.py` |
 | `data/sediment/` | `flights_normalized.json`(1733 条)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
 | `tests/` | pytest 181 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
 | `docs/` | `notify_channels_guide.md`（渠道配置）、`plus-remain-seat-feasibility.md`、`消息通知渠道调研.md` |
@@ -79,7 +80,7 @@ lsof -nP -i :8501   # 端口占用/连接状况
 - **档位×日期规则**：`data/sediment/tier_block_rules.json` 单一事实源 → `sediment.meta()` 下发 → 前端 `DEFAULT_TIER_BLOCK_RULES` 兜底；`filterTierDates()` 三处调用（编辑弹窗 x2、批转弹窗 x2）。**日期限制（只能当天及以后）只在前端做**，后端 query() 不加强制（避免测试随真实日期推移挂掉）。
 - **监控任务**：`tasks.json`（不入库）；同航线+航班号+起降时刻分组、日期合并且行内展示最多 4 个+「+N」；任务不能手动建，只能从航线查询批转/编辑/启停/删除；**第 12 轮起任务带 `group`（默认「未分组」，批量转监控可自定义）与 `created_at`（组内最早）**，监控任务 tab 有筛选栏（分组/出发地/到达地/状态/档位/监控日期/添加日期 + 重置）。
 - **通知**：7 渠道（微信 Server酱/企业微信/钉钉/Bark/ntfy/飞书）；important 加急默认开、critical 强制全渠道 + 通知历史；飞书长连接 `feishu_ws.py` 收卡片回执；**加急权限 `im:message.urgent` 已于 2026-09-04 由用户开通**（遗留关闭）。
-- **观测/校正优先级**：实时观测（海航查价）> 第三方校正（落底表）> 旧静态；班期/可飞日期**绝不回写**。实时观测的价格/会员档位/舱位/余票会落观测库 `data/sediment/observations.json` 的 `price_snapshot` 子对象（带 `queried_at` 时效值，新查询覆盖更新、无价格时保留旧快照），只作历史参考、**绝不回写底表**；`apply_to_record` 仍只消费时刻/航站楼/经停类字段。**例外：税费 `tax`（A2/A3）**——阶段内视为稳定，最新查价值由 `apply_observations.py` 固化进底表，查询展示层也优先观测实时值；字段名注意是 `origin.terminal` / `dest.terminal`，不是 `dep_terminal`。
+- **观测/校正优先级**：实时观测（海航查价）> 第三方校正（落底表）> 旧静态；班期/可飞日期**绝不回写**。实时观测的起降时刻/航站楼/经停会落观测库并自动固化匹配的底表记录；价格/会员档位/舱位/余票只落 `price_snapshot` 作历史参考、**绝不回写底表**。**例外：税费 `tax`（A2/A3）**——阶段内视为稳定，最新查价值由 `apply_observations.py` 固化进底表，查询展示层也优先观测实时值；字段名注意是 `origin.terminal` / `dest.terminal`，不是 `dep_terminal`。
 - **前端结构**：紧凑 command bar + 六个 tab 常驻挂载（不要在切 tab 时条件卸载组件）；航段状态线作为航线识别元素；视觉对齐「个人工作台 V0.4」（Tabler 浅色专业后台）；浅/暗双主题同构，暗色为深色派生，主色 #0054A6 / #5B9BD3；ghost 主按钮须排除全局背景覆盖（`:not(.ant-btn-background-ghost)`）；监控任务表航线/起降时间加粗加深；统计卡文案与「观测/命中」语义对齐；查询结果表：班期列两行（数字+班期日历按钮）、税费列（实时税费优先 normal 档，否则底表 r.tax）、日期列跟随筛选联动、操作列「实时查询」+「转为监控任务」；实时查价弹窗（票面价/税费/总价/会员档位/舱位余量，`rtKey` 机制实现「已查过再点直接展示已有结果，除非点再次查询」）；查价频控锁（前端锁 + 后端 min_interval 当前 30s + 429）。
 - **前端坑**：dayjs **未加载 isoWeek 插件，禁用 `.isoWeekday()`**（用 `d.day()===0?7:d.day()` 换算）；React import 需含 `useMemo`。
 
@@ -146,6 +147,7 @@ lsof -nP -i :8501   # 端口占用/连接状况
   - **待用户拍板**：是否处理 failed 64 条（多为 BAR→HAK 等偏门航线，可能是航线不存在或接口偶发失败），可重跑自扫脚本只补 failed，或接受现状。57 条疑似失效航线的分析见根目录 `疑似失效航线.md`（未入库，用户放置）。
 - **优惠价结论（B4，已确认非 bug）**：PLUS 档只有部分航班有会员专享价（如 HAK→PEK normal 3-4 航班、plus 仅 1-2 航班），接口数据如此；「优惠价」列为空属正常。
 - **实时查价防风控**：`price_query.min_interval` 当前 30s，连续点击会提示「过于频繁」（前端频控锁 + 后端 429 双保险），属预期行为。
+- **基础事实自动固化（第 13 轮）**：web_api、daemon、自扫成功后调用 `scripts/sedimentation/apply_observations.py`；只更新已有底表航班的 dep/arr time、origin/dest terminal、stop，未知航班不自动新增，价格/tiers/cabins/seats 不入底表。已有观测回填 1424 条，缺口已复核为 0。
 - **未入库文档（用户放置/上一轮产出，未 git add）**：`交接恢复稿_2026-09-05.md`（一次性恢复稿，内容已过期，以 AGENT_HANDOFF 为准）、`疑似失效航线.md`（自扫疑似失效航线分析）。需要入库或删除由用户决定。
 - **待用户拍板（GitHub）**：已建仓并推送（origin=shrekcg/hnair-fare-hawk），本地与远端同步；后续迭代记得 `git push`。
 

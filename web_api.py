@@ -63,6 +63,7 @@ import backend.observations as observations  # noqa: E402
 import backend.feishu_ws as feishu_ws  # noqa: E402
 from backend.channels import CHANNEL_LABELS, build_confirm_card, send_channel  # noqa: E402
 from city_codes import city_options, code_to_city_only, code_to_airport_name, resolve_code  # noqa: E402
+from scripts.sedimentation.apply_observations import apply as apply_observations  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("WEB_API_PORT", "8501"))
@@ -678,6 +679,13 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 except Exception:  # noqa: BLE001 观测失败不影响主流程
                     pass
+        # 实时查价发现的时刻/航站楼/经停等基础事实自动回写底表；价格快照不回写。
+        try:
+            applied = apply_observations(quiet=True)
+            if applied.get("changed"):
+                sediment.load_records(force=True)
+        except Exception:  # noqa: BLE001 固化失败不影响当前查价结果
+            pass
         _send_json(self, 200, {
             "ok": True,
             "query": {"from": from_code, "to": to_code, "date": date_str},

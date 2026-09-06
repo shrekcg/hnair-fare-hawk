@@ -2,13 +2,15 @@
 
 流程：
 1. 读 data/sediment/observations.json（查价时累积的实时观测）；
-2. 对 flights_normalized.json 每条记录，若存在观测键则覆盖 dep_time/arr_time，
+2. 对 flights_normalized.json 每条记录，若存在观测键则覆盖 dep_time/arr_time、stop，
    并在 origin/dest 补 terminal 字段；
 3. 覆盖前存档时点快照（data/sediment/snapshots/），追加版本记录。
 
 说明：查询层（/api/flights/query）已经实时应用观测，本脚本用于把观测正式落进底表
-文件，使底表本体也渐进更新（供导出/巡检使用）。sediment 重新 build 时会用上游
-CSV/HNA 重建底表，观测层仍独立存在并继续覆盖展示。
+文件，使底表本体也渐进更新（供导出/巡检使用）。实时查价、监控和自扫成功后会自动
+调用本脚本；价格、会员档位、舱位和余票仍只保留在观测快照，不写入底表。税费沿用
+既有规则，作为阶段内稳定字段固化。sediment 重新 build 时会用上游 CSV/HNA 重建底表，
+观测层仍独立存在并继续覆盖展示。
 """
 from __future__ import annotations
 
@@ -18,6 +20,8 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+import portalocker
+
 ROOT = Path(__file__).resolve().parents[2]
 NORMALIZED = ROOT / "data" / "sediment" / "flights_normalized.json"
 OBS_FILE = ROOT / "data" / "sediment" / "observations.json"
@@ -25,12 +29,20 @@ VERSIONS = ROOT / "data" / "sediment" / "versions.json"
 SNAPSHOTS = ROOT / "data" / "sediment" / "snapshots"
 
 
-def apply(force: bool = False) -> dict:
+def apply(force: bool = False, quiet: bool = False) -> dict:
+    # web_api 与 daemon 可能同时固化，锁住底表/版本/快照的一次完整更新。
+    lock_path = NORMALIZED.with_name(NORMALIZED.name + ".lock")
+    with portalocker.Lock(str(lock_path), timeout=30):
+        return _apply_locked(quiet=quiet)
+
+
+def _apply_locked(quiet: bool = False) -> dict:
     payload = json.loads(NORMALIZED.read_text(encoding="utf-8"))
     obs_payload = json.loads(OBS_FILE.read_text(encoding="utf-8"))
     obs = obs_payload.get("observations") or {}
     if not obs:
-        print("观测库为空，无需固化。")
+        if not quiet:
+            print("观测库为空，无需固化。")
         return {"changed": 0, "count": len(payload["records"])}
 
     changed = 0
@@ -50,11 +62,13 @@ def apply(force: bool = False) -> dict:
             if rec.get("arr_time") != ob["arr_time"]:
                 rec["arr_time"] = ob["arr_time"]
                 touched = True
-        if ob.get("dep_terminal"):
-            rec["origin"] = {**o, "terminal": ob["dep_terminal"]}
+        dep_terminal = str(ob.get("dep_terminal") or "").strip()
+        if dep_terminal not in ("", "-", "--", "—") and o.get("terminal") != dep_terminal:
+            rec["origin"] = {**o, "terminal": dep_terminal}
             touched = True
-        if ob.get("arr_terminal"):
-            rec["dest"] = {**de, "terminal": ob["arr_terminal"]}
+        arr_terminal = str(ob.get("arr_terminal") or "").strip()
+        if arr_terminal not in ("", "-", "--", "—") and de.get("terminal") != arr_terminal:
+            rec["dest"] = {**de, "terminal": arr_terminal}
             touched = True
         # 经停/中转信息（航段数/经停点明细）属于稳定事实，随观测固化进底表
         if isinstance(ob.get("stop"), dict):
@@ -70,7 +84,8 @@ def apply(force: bool = False) -> dict:
             changed += 1
 
     if not changed:
-        print("观测已全部生效，无变更。")
+        if not quiet:
+            print("观测已全部生效，无变更。")
         return {"changed": 0, "count": len(payload["records"])}
 
     # 覆盖前存档

@@ -49,6 +49,7 @@ web/dist/
 参考资料/
 data/sediment/reports/compare_*.json
 data/sediment/snapshots/
+data/sediment/*.json.lock
 
 # 运行观测/自扫进度（动态数据，不入库）
 data/sediment/observations.json

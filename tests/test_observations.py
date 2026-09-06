@@ -93,7 +93,10 @@ def test_record_fares_price_snapshot(tmp_path, monkeypatch):
 def test_apply_to_record(tmp_path, monkeypatch):
     monkeypatch.setattr(obs, "OBS_PATH", tmp_path / "observations.json")
     obs.record("Y87531", "深圳", "长春", dep_time="07:40", arr_time="15:50",
-               dep_terminal="T3", arr_terminal="T2", observed_at="2026-09-05")
+               dep_terminal="T3", arr_terminal="T2",
+               stop={"kind": "stopover", "legs": 1, "stops": 1,
+                     "via": ["HGH"], "stops_detail": [{"city": "杭州"}]},
+               price=199, seats=3, observed_at="2026-09-05")
     rec = {
         "flight_no": "Y87531",
         "origin": {"city": "深圳", "airport": "深圳宝安国际机场", "iata": "SZX"},
@@ -120,7 +123,10 @@ def test_apply_script_fuses_into_normalized(tmp_path, monkeypatch):
     # 构造迷你底表 + 观测，跑固化脚本
     monkeypatch.setattr(obs, "OBS_PATH", tmp_path / "observations.json")
     obs.record("Y87531", "深圳", "长春", dep_time="07:40", arr_time="15:50",
-               dep_terminal="T3", arr_terminal="T2", observed_at="2026-09-05")
+               dep_terminal="T3", arr_terminal="T2",
+               stop={"kind": "stopover", "legs": 1, "stops": 1,
+                     "via": ["HGH"], "stops_detail": [{"city": "杭州"}]},
+               price=199, seats=3, observed_at="2026-09-05")
 
     norm = tmp_path / "flights_normalized.json"
     norm.write_text(json.dumps({
@@ -148,6 +154,9 @@ def test_apply_script_fuses_into_normalized(tmp_path, monkeypatch):
     rec = payload["records"][0]
     assert rec["dep_time"] == "07:40"
     assert rec["origin"]["terminal"] == "T3"
+    assert rec["dest"]["terminal"] == "T2"
+    assert rec["stop"]["kind"] == "stopover"
+    assert "price" not in rec and "seats" not in rec and "price_snapshot" not in rec
     v = json.loads(versions.read_text(encoding="utf-8"))
     assert v["versions"][0]["action"] == "apply_observations"
     assert snaps.exists()
