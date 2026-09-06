@@ -790,6 +790,126 @@
     "2666": 526
    },
    "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164407.json"
+  },
+  {
+   "version": 66,
+   "updated_at": "2026-09-06 16:46:07",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164607.json"
+  },
+  {
+   "version": 67,
+   "updated_at": "2026-09-06 16:46:07",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164607.json"
+  },
+  {
+   "version": 68,
+   "updated_at": "2026-09-06 16:46:07",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164607.json"
+  },
+  {
+   "version": 69,
+   "updated_at": "2026-09-06 16:46:08",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164608.json"
+  },
+  {
+   "version": 70,
+   "updated_at": "2026-09-06 16:46:09",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164609.json"
+  },
+  {
+   "version": 71,
+   "updated_at": "2026-09-06 16:46:09",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164609.json"
+  },
+  {
+   "version": 72,
+   "updated_at": "2026-09-06 16:46:09",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164609.json"
+  },
+  {
+   "version": 73,
+   "updated_at": "2026-09-06 16:46:09",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164609.json"
+  },
+  {
+   "version": 74,
+   "updated_at": "2026-09-06 16:46:10",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164610.json"
+  },
+  {
+   "version": 75,
+   "updated_at": "2026-09-06 16:46:10",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 1733,
+   "product_dist": {
+    "666/2666": 1207,
+    "2666": 526
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20260906T164610.json"
   }
  ]
 }
