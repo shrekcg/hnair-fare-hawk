@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 项目快照（2026-10-09，第 16 轮迭代完成）
+## 1. 项目快照（2026-10-09，第 17 轮迭代完成）
 
 - **是什么**：海航随心飞（666/2666 会员专享价）机票低价监控 + 航线查询控制台。监控任务命中低价（≤199 元）自动推微信/飞书等渠道通知；航线查询基于底表静态数据 + 官方实时查价（原价/优惠价/税费/经停/余票）。
 - **路径**：`/Users/Wcg/Desktop/Project_local/海航监控`（用户桌面，会持续迭代）
@@ -16,12 +16,12 @@
   - 本轮验收：web_api 与 daemon 均已由 Python 进程运行，web_api 监听 `127.0.0.1:8501` 并已加载 date-aware HNA overlay 底表；自扫 / watchdog 本轮未在 `pgrep` 中发现，需以后续运行时检查为准。
   - 自扫 `sync_from_price_api.py`：**已跑完退出**（1298 任务：done 1234 / failed 64，进度文件 updated 2026-09-06 11:01，输出 `/tmp/autoscan.log`）；failed 清单在 `data/sediment/autoscan_failed_routes.json`（不入库）
   - 进度汇报 watchdog：当前未运行（自扫已结束；如需重新监控以实时 `pgrep` 结果为准）。
-- **git HEAD**：第 16 轮简化系统健康状态，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `ecd5444`（v0930，数据页标题 v0929）。
+- **git HEAD**：第 17 轮补齐通知依赖健康结果，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `ecd5444`（v0930，数据页标题 v0929）。
 - **验证基线**：pytest 188 passed；`pnpm build` 成功，当前产物为 `web/dist/assets/index-BqQ8R7Hf.js` / `index-CpdIBLfL.css`（dist 不入库）。
 - **底表同步口径**：`666m.html` / `2666m.html` 是新日期的产品档位、班期、时刻和有效日期权威源；只覆盖同一业务键的日期交集，未覆盖旧日期保留；CSV 只补机场/IATA和审计，历史底表中的 CSV-only 记录作为回退保留；同一业务键多时刻保留在 `schedule_variants`，单日/区间查询按档位和日期展开。
 - **当前底表**：`flights_normalized.json` 2502 条，来源 `both=1470` / `hna=982` / `csv=50`，`product_conflict=0`；本轮重建后继续回填已有稳定观测，快照位于被忽略的 `data/sediment/snapshots/`。
 - **底表可观测信息**：`/api/state.bottom_table` 返回底表最早/最晚有效日期、有效记录数、最新固化时间、最近一次 HNA666 同步版本/时间和来源策略；日期范围只表示底表总体边界，具体可查性仍由班期、档位和航班记录决定。
-- **系统健康信息**：`/api/state.health` 聚合监控链路、查价票据、微信 / 飞书通知三项；健康摘要不主动请求海航接口，daemon/查价运行态只写入被忽略的 `runtime_state.json`，飞书状态与通知记录沿用现有运行态和 `notification_history.jsonl`。
+- **系统健康信息**：`/api/state.health` 聚合监控链路、查价票据、微信 / 飞书通知三项；健康摘要不主动请求海航接口，daemon/查价/微信通知运行态只写入被忽略的 `runtime_state.json`，飞书状态与多通道通知记录沿用现有运行态和 `notification_history.jsonl`；飞书已配置但长连接停止/失败会标记异常。
 - **开源化状态（已完成）**：README 已改为开源版并统一仓库名 `hnair-fare-hawk`；MIT LICENSE + assets/readme/ 截图已入库；`config.example.json` 已补全为完整模板。**GitHub 已建仓并推送**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。源码无硬编码凭证。
 
 ---

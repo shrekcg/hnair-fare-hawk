@@ -79,6 +79,53 @@ def test_system_health_groups_dependencies_into_three_items(api_server):
     assert {item["title"] for item in health["items"]} == {"监控链路", "查价票据", "微信 / 飞书通知"}
     assert all("query" not in item["key"] for item in health["items"])
 
+    web_api.record_notification_health(web_api.STATE_PATH, "wechat", True, "manual")
+    health = web_api._build_system_health(
+        {
+            "status": "stopped",
+            "plus_curl": "curl https://app.hnair.com/ffl/airLowFareSearch",
+            "send_keys": ["SCTmasked"],
+            "wechat": {"enabled": True},
+            "feishu": {"enabled": False},
+        },
+        [],
+        [],
+    )
+    assert next(item for item in health["items"] if item["key"] == "notify")["status"] == "success"
+
+    web_api.record_notification_health(web_api.STATE_PATH, "wechat", False, "manual")
+    health = web_api._build_system_health(
+        {
+            "status": "stopped",
+            "plus_curl": "curl https://app.hnair.com/ffl/airLowFareSearch",
+            "send_keys": ["SCTmasked"],
+            "wechat": {"enabled": True},
+            "feishu": {"enabled": False},
+        },
+        [],
+        [],
+    )
+    assert next(item for item in health["items"] if item["key"] == "notify")["status"] == "error"
+
+    with patch.object(web_api.feishu_ws, "web_status", return_value={"state": "stopped"}):
+        health = web_api._build_system_health(
+            {
+                "status": "stopped",
+                "plus_curl": "curl https://app.hnair.com/ffl/airLowFareSearch",
+                "send_keys": [],
+                "wechat": {"enabled": False},
+                "feishu": {
+                    "enabled": True,
+                    "app_id": "test-app-id",
+                    "app_secret": "test-app-secret",
+                    "receiver": "ou_test",
+                },
+            },
+            [],
+            [],
+        )
+    assert next(item for item in health["items"] if item["key"] == "notify")["status"] == "error"
+
 
 def test_add_and_delete_task(api_server):
     base, tmp = api_server

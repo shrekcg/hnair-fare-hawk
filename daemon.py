@@ -21,7 +21,7 @@ from backend.notifier import (
     tier_text,
 )
 from backend.scheduler import get_next_interval_seconds
-from backend.state import AlertStateManager, record_price_query_health, update_runtime_health
+from backend.state import AlertStateManager, record_notification_health, record_price_query_health, update_runtime_health
 from city_codes import code_to_city_only
 from scripts.sedimentation.apply_observations import apply as apply_observations
 
@@ -134,6 +134,16 @@ def _record_price_health(fare_type: str, status: str) -> None:
     """记录查价状态；运行态文件故障不影响价格监控。"""
     try:
         record_price_query_health(STATE_PATH, fare_type, status, "daemon")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _record_notification_health(channel: str, results: Dict[str, bool], source: str) -> None:
+    """记录通知渠道结果；运行态文件故障不影响监控主循环。"""
+    if not results:
+        return
+    try:
+        record_notification_health(STATE_PATH, channel, all(bool(ok) for ok in results.values()), source)
     except Exception:  # noqa: BLE001
         pass
 
@@ -509,7 +519,8 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
 
                 if state_mgr.should_send_token_alert():
                     if wechat_enabled:
-                        send_token_expired_alert(send_keys, reason)
+                        results = send_token_expired_alert(send_keys, reason)
+                        _record_notification_health("wechat", results, "daemon")
                     else:
                         append_log("微信公众号通知已停用，跳过 Server酱 Token 告警。")
                     # 多通道 critical：强制尝试全部渠道（未配置的渠道也记录失败）
@@ -599,7 +610,8 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
                     if state_mgr.should_alert(fingerprint):
                         # 保留 Server酱（向后兼容；公众号开关关闭时跳过）
                         if wechat_enabled:
-                            send_price_alert(send_keys, alert_task, flight, price, tiers=item.get("tiers"))
+                            results = send_price_alert(send_keys, alert_task, flight, price, tiers=item.get("tiers"))
+                            _record_notification_health("wechat", results, "daemon")
                         else:
                             append_log("微信公众号通知已停用，跳过 Server酱低价提醒。")
                         # 多通道通知：飞书交互卡片（确认/忽略回调）+ 企微/钉钉/Bark/ntfy

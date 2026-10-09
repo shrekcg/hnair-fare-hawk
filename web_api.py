@@ -64,7 +64,7 @@ import backend.feishu_ws as feishu_ws  # noqa: E402
 from backend.channels import CHANNEL_LABELS, build_confirm_card, send_channel  # noqa: E402
 from city_codes import city_options, code_to_city_only, code_to_airport_name, resolve_code  # noqa: E402
 from scripts.sedimentation.apply_observations import apply as apply_observations  # noqa: E402
-from backend.state import read_runtime_health, record_price_query_health  # noqa: E402
+from backend.state import read_runtime_health, record_notification_health, record_price_query_health  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("WEB_API_PORT", "8501"))
@@ -319,21 +319,29 @@ def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], no
         channel = str(item.get("channel", "") or "").strip()
         if channel:
             latest_by_channel[channel] = item
-    latest_notify_at = max((str(item.get("ts", "")) for item in latest_by_channel.values()), default="")
+    notification_runtime = runtime.get("notifications") if isinstance(runtime.get("notifications"), dict) else {}
+    runtime_wechat = notification_runtime.get("wechat") if isinstance(notification_runtime.get("wechat"), dict) else None
+    notification_times = [str(item.get("ts", "")) for item in latest_by_channel.values()]
+    if runtime_wechat:
+        notification_times.append(str(runtime_wechat.get("at", "")))
+    latest_notify_at = max(notification_times, default="")
 
     wechat = config.get("wechat") or {}
     wechat_enabled = bool(wechat.get("enabled", True))
     wechat_configured = bool(
         wechat_enabled and any(str(key).strip() for key in config.get("send_keys", []) or [])
     )
-    wechat_latest = latest_by_channel.get("wechat")
+    wechat_latest = runtime_wechat or latest_by_channel.get("wechat")
+    wechat_result = str(wechat_latest.get("status", "") or "").lower() if isinstance(wechat_latest, dict) else ""
     if not wechat_enabled:
         wechat_label, wechat_status = "未启用", "info"
     elif not wechat_configured:
         wechat_label, wechat_status = "未配置", "info"
-    elif isinstance(wechat_latest, dict) and not wechat_latest.get("ok", False):
+    elif isinstance(wechat_latest, dict) and (
+        wechat_result == "error" or (not wechat_result and not wechat_latest.get("ok", False))
+    ):
         wechat_label, wechat_status = "异常", "error"
-    elif isinstance(wechat_latest, dict):
+    elif isinstance(wechat_latest, dict) and (wechat_result == "ok" or wechat_latest.get("ok", False)):
         wechat_label, wechat_status = "正常", "success"
     else:
         wechat_label, wechat_status = "待验证", "warning"
@@ -359,7 +367,7 @@ def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], no
         feishu_label, feishu_status = "未配置", "info"
     elif isinstance(feishu_latest, dict) and not feishu_latest.get("ok", False):
         feishu_label, feishu_status = "异常", "error"
-    elif feishu_state == "failed":
+    elif feishu_state in ("failed", "stopped"):
         feishu_label, feishu_status = "异常", "error"
     elif feishu_state in ("connected", "connecting", "reconnecting"):
         feishu_label = "正常" if feishu_state == "connected" else "待验证"
@@ -911,6 +919,15 @@ class Handler(BaseHTTPRequestHandler):
                     _send_json(self, 400, {"ok": False, "error": "没有可用的 SendKey，请先保存"})
                     return
                 results = send_test_alert(keys)
+                try:
+                    record_notification_health(
+                        STATE_PATH,
+                        "wechat",
+                        all(bool(ok) for ok in results.values()),
+                        "manual",
+                    )
+                except Exception:  # noqa: BLE001 测试结果展示不可阻断接口响应
+                    pass
                 ok = sum(1 for v in results.values() if v)
                 _send_json(self, 200, {"ok": True, "success": ok, "total": len(results), "results": results})
             elif path == "/api/monitor_window":

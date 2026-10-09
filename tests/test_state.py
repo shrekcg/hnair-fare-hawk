@@ -1,7 +1,13 @@
 import json
 import time
 
-from backend.state import AlertStateManager, read_runtime_health, record_price_query_health, update_runtime_health
+from backend.state import (
+    AlertStateManager,
+    read_runtime_health,
+    record_notification_health,
+    record_price_query_health,
+    update_runtime_health,
+)
 
 
 def test_backoff_exponential_and_success_reset(tmp_path):
@@ -32,8 +38,10 @@ def test_runtime_health_is_shared_without_secrets(tmp_path):
     path = str(tmp_path / "runtime_state.json")
     update_runtime_health(path, "daemon", {"state": "sleeping", "at": "2026-10-10T10:00:00"})
     record_price_query_health(path, "plus", "ok", "manual")
+    record_notification_health(path, "wechat", True, "manual")
 
     health = read_runtime_health(path)
     assert health["daemon"]["state"] == "sleeping"
     assert health["price_query"]["plus"]["status"] == "ok"
+    assert health["notifications"]["wechat"]["status"] == "ok"
     assert "token" not in json.dumps(health, ensure_ascii=False).lower()

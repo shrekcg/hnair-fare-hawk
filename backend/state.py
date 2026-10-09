@@ -239,3 +239,29 @@ def record_price_query_health(
         prices[fare] = payload
 
     _mutate_runtime_state(state_path, mutate)
+
+
+def record_notification_health(
+    state_path: str,
+    channel: str,
+    ok: bool,
+    source: str,
+) -> None:
+    """记录最近一次通知发送结果，不保存消息正文或任何凭证。"""
+    name = str(channel or "").strip().lower()
+    if not name:
+        return
+    payload = {
+        "status": "ok" if ok else "error",
+        "source": str(source or "unknown"),
+        "at": datetime.now().isoformat(timespec="seconds"),
+    }
+
+    def mutate(_data: Dict[str, Any], health: Dict[str, Any]) -> None:
+        notifications = health.setdefault("notifications", {})
+        if not isinstance(notifications, dict):
+            notifications = {}
+            health["notifications"] = notifications
+        notifications[name] = payload
+
+    _mutate_runtime_state(state_path, mutate)
