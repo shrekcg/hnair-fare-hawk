@@ -270,7 +270,7 @@ def _health_age_seconds(value: Any) -> Optional[float]:
 
 
 def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], notification_history: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """聚合票据、查价、daemon、通知四条真实运行链路，不主动发起外部请求。"""
+    """聚合监控、票据、微信/飞书通知三项依赖，不主动发起外部请求。"""
     runtime = read_runtime_health(STATE_PATH)
     price_runtime = runtime.get("price_query") if isinstance(runtime.get("price_query"), dict) else {}
     price_entries = [item for item in price_runtime.values() if isinstance(item, dict)]
@@ -283,23 +283,13 @@ def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], no
         1 for key in ("plus_curl", "normal_curl") if str(config.get(key, "") or "").strip()
     )
     if not ticket_count:
-        ticket_status, ticket_label, ticket_detail = "error", "未配置", "尚未配置可用于查价的票据。"
+        ticket_status, ticket_label, ticket_detail = "info", "未配置", "尚未配置查价票据。"
     elif has_price_failure:
-        ticket_status, ticket_label, ticket_detail = "error", "查询异常", "最近一次查价出现票据失效、接口错误或网络异常。"
+        ticket_status, ticket_label, ticket_detail = "error", "异常", "最近一次查价未通过。"
     elif has_price_success:
-        ticket_status, ticket_label, ticket_detail = "success", "已验证", f"已配置 {ticket_count} 份票据，最近一次查价已返回接口结果。"
+        ticket_status, ticket_label, ticket_detail = "success", "正常", "最近一次查价成功。"
     else:
-        ticket_status, ticket_label, ticket_detail = "warning", "待验证", f"已配置 {ticket_count} 份票据，尚未在本次运行中完成真实查价。"
-
-    pq = config.get("price_query") or {}
-    if not pq.get("enabled", True):
-        query_status, query_label, query_detail = "info", "已关闭", "实时查价开关已关闭，底表查询仍可使用。"
-    elif has_price_failure:
-        query_status, query_label, query_detail = "error", "查询异常", "最近一次原价或 PLUS 查价没有正常完成。"
-    elif has_price_success:
-        query_status, query_label, query_detail = "success", "可查询", "最近一次原价或 PLUS 查询已返回结果。"
-    else:
-        query_status, query_label, query_detail = "warning", "待验证", "尚无最近一次实时查价结果；可在航线查询中手动验证。"
+        ticket_status, ticket_label, ticket_detail = "warning", "待验证", "已配置票据，尚无最近查价结果。"
 
     daemon = runtime.get("daemon") if isinstance(runtime.get("daemon"), dict) else {}
     daemon_age = _health_age_seconds(daemon.get("at"))
@@ -311,79 +301,97 @@ def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], no
         int(polling.get("night_max_sec", 600) or 600),
     ) * 2
     if str(config.get("status", "stopped")).lower() != "running":
-        monitor_status, monitor_label, monitor_detail = "info", "已停止", "监控开关已关闭，daemon 不会执行监控任务。"
+        monitor_status, monitor_label, monitor_detail = "info", "已停止", "监控开关未开启。"
     elif daemon_age is None:
-        monitor_status, monitor_label, monitor_detail = "error", "无心跳", "监控已开启，但尚未收到 daemon 心跳。"
+        monitor_status, monitor_label, monitor_detail = "error", "异常", "监控已开启，但尚无 daemon 心跳。"
     elif daemon_age > heartbeat_timeout:
-        monitor_status, monitor_label, monitor_detail = "error", "心跳超时", f"最近心跳已超过 {int(daemon_age // 60)} 分钟，可能需要重启服务。"
+        monitor_status, monitor_label, monitor_detail = "error", "异常", "daemon 心跳已超时。"
     elif not enabled_task_count:
-        monitor_status, monitor_label, monitor_detail = "warning", "无启用任务", "daemon 正常，但当前没有启用的监控任务。"
+        monitor_status, monitor_label, monitor_detail = "warning", "待配置", "当前没有启用的监控任务。"
+    elif not (config.get("price_query") or {}).get("enabled", True):
+        monitor_status, monitor_label, monitor_detail = "warning", "待验证", "实时查价开关未开启。"
     else:
-        monitor_status, monitor_label, monitor_detail = "success", "运行中", "daemon 最近有心跳，且存在启用中的监控任务。"
+        monitor_status, monitor_label, monitor_detail = "success", "正常", "daemon 有心跳，监控任务正在运行。"
 
-    nc = config.get("notify_channels") or {}
     feishu = config.get("feishu") or {}
-    invalid_channels: List[str] = []
-    configured_channels: List[str] = []
-    if bool((config.get("wechat") or {}).get("enabled", True)) and config.get("send_keys"):
-        configured_channels.append("wechat")
-    if bool(feishu.get("enabled", True)):
-        if str(feishu.get("app_id", "") or "").strip() and str(feishu.get("app_secret", "") or "").strip():
-            configured_channels.append("feishu")
-        elif str(feishu.get("app_id", "") or "").strip() or str(feishu.get("app_secret", "") or "").strip():
-            invalid_channels.append("飞书")
-    channel_requirements = {
-        "wecom": ("企业微信", ("corp_id", "agent_id", "secret", "user_id")),
-        "dingtalk": ("钉钉", ("webhook",)),
-        "bark": ("Bark", ("device_key",)),
-        "ntfy": ("ntfy", ("topic",)),
-    }
-    for name, (label, required) in channel_requirements.items():
-        channel = nc.get(name) or {}
-        if not bool(channel.get("enabled", False)):
-            continue
-        if all(str(channel.get(field, "") or "").strip() for field in required):
-            configured_channels.append(name)
-        else:
-            invalid_channels.append(label)
-
     latest_by_channel: Dict[str, Dict[str, Any]] = {}
     for item in notification_history:
         channel = str(item.get("channel", "") or "").strip()
         if channel:
             latest_by_channel[channel] = item
-    failed_channels = [
-        str(latest_by_channel[name].get("channel_label") or name)
-        for name in configured_channels
-        if name in latest_by_channel and not latest_by_channel[name].get("ok", False)
-    ]
-    untested_channels = [name for name in configured_channels if name not in latest_by_channel]
     latest_notify_at = max((str(item.get("ts", "")) for item in latest_by_channel.values()), default="")
-    if invalid_channels or failed_channels:
-        notify_status, notify_label = "error", "发送异常"
-        notify_detail = "；".join(invalid_channels + [f"{name}最近发送失败" for name in failed_channels])
-    elif not configured_channels:
-        notify_status, notify_label, notify_detail = "info", "未配置", "尚未配置可用的通知渠道。"
-    elif untested_channels:
-        notify_status, notify_label = "warning", "待验证"
-        notify_detail = f"已配置 {len(configured_channels)} 个渠道，尚未看到全部渠道的成功发送记录。"
+
+    wechat = config.get("wechat") or {}
+    wechat_enabled = bool(wechat.get("enabled", True))
+    wechat_configured = bool(
+        wechat_enabled and any(str(key).strip() for key in config.get("send_keys", []) or [])
+    )
+    wechat_latest = latest_by_channel.get("wechat")
+    if not wechat_enabled:
+        wechat_label, wechat_status = "未启用", "info"
+    elif not wechat_configured:
+        wechat_label, wechat_status = "未配置", "info"
+    elif isinstance(wechat_latest, dict) and not wechat_latest.get("ok", False):
+        wechat_label, wechat_status = "异常", "error"
+    elif isinstance(wechat_latest, dict):
+        wechat_label, wechat_status = "正常", "success"
     else:
-        notify_status, notify_label, notify_detail = "success", "可提醒", f"已配置 {len(configured_channels)} 个渠道，最近发送记录正常。"
+        wechat_label, wechat_status = "待验证", "warning"
+
+    feishu_fields = ("app_id", "app_secret", "receiver")
+    feishu_enabled = bool(feishu.get("enabled", True))
+    feishu_configured = bool(
+        feishu_enabled and all(str(feishu.get(field, "") or "").strip() for field in feishu_fields)
+    )
+    feishu_partial = bool(
+        feishu_enabled
+        and any(str(feishu.get(field, "") or "").strip() for field in feishu_fields)
+        and not feishu_configured
+    )
+    feishu_latest = latest_by_channel.get("feishu")
+    feishu_runtime = feishu_ws.web_status()
+    feishu_state = str(feishu_runtime.get("state", "") or "").lower()
+    if not feishu_enabled:
+        feishu_label, feishu_status = "未启用", "info"
+    elif feishu_partial:
+        feishu_label, feishu_status = "异常", "error"
+    elif not feishu_configured:
+        feishu_label, feishu_status = "未配置", "info"
+    elif isinstance(feishu_latest, dict) and not feishu_latest.get("ok", False):
+        feishu_label, feishu_status = "异常", "error"
+    elif feishu_state == "failed":
+        feishu_label, feishu_status = "异常", "error"
+    elif feishu_state in ("connected", "connecting", "reconnecting"):
+        feishu_label = "正常" if feishu_state == "connected" else "待验证"
+        feishu_status = "success" if feishu_state == "connected" else "warning"
+    elif isinstance(feishu_latest, dict) and feishu_latest.get("ok", False):
+        feishu_label, feishu_status = "正常", "success"
+    else:
+        feishu_label, feishu_status = "待验证", "warning"
+
+    notify_statuses = (wechat_status, feishu_status)
+    notify_status = (
+        "error" if "error" in notify_statuses
+        else "warning" if "warning" in notify_statuses
+        else "success" if "success" in notify_statuses
+        else "info"
+    )
+    notify_label = {"error": "异常", "warning": "待验证", "success": "正常", "info": "未配置"}[notify_status]
+    notify_detail = f"微信：{wechat_label} · 飞书：{feishu_label}"
 
     items = [
-        _health_item("ticket", "票据", ticket_status, ticket_label, ticket_detail, latest_price_at),
-        _health_item("query", "实时查价", query_status, query_label, query_detail, latest_price_at),
-        _health_item("monitor", "后台监控", monitor_status, monitor_label, monitor_detail, daemon.get("at", "")),
-        _health_item("notify", "通知提醒", notify_status, notify_label, notify_detail, latest_notify_at),
+        _health_item("monitor", "监控链路", monitor_status, monitor_label, monitor_detail, daemon.get("at", "")),
+        _health_item("ticket", "查价票据", ticket_status, ticket_label, ticket_detail, latest_price_at),
+        _health_item("notify", "微信 / 飞书通知", notify_status, notify_label, notify_detail, latest_notify_at),
     ]
     if any(item["status"] == "error" for item in items):
-        overall = {"status": "error", "label": "需要处理", "summary": "有功能链路异常，请按卡片提示处理。"}
+        overall = {"status": "error", "label": "存在异常", "summary": "有依赖状态异常。"}
     elif any(item["status"] == "warning" for item in items):
-        overall = {"status": "warning", "label": "部分待验证", "summary": "基础服务可用，但仍有链路尚未验证或任务配置需要留意。"}
+        overall = {"status": "warning", "label": "部分待验证", "summary": "有依赖尚未完成验证。"}
     elif any(item["status"] == "info" for item in items):
-        overall = {"status": "info", "label": "部分未启用", "summary": "系统没有报错，但有功能当前处于关闭或未配置状态。"}
+        overall = {"status": "info", "label": "部分未启用", "summary": "有依赖当前未配置或未启用。"}
     else:
-        overall = {"status": "success", "label": "运行正常", "summary": "票据、查价、监控和通知链路最近均无异常。"}
+        overall = {"status": "success", "label": "运行正常", "summary": "监控、票据和通知依赖均正常。"}
     return {"overall": overall, "items": items, "checked_at": datetime.now().isoformat(timespec="seconds")}
 
 

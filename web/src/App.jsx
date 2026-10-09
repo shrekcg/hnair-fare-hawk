@@ -1118,7 +1118,7 @@ function TicketSetup({ cfg, onChanged, msg }) {
   )
 }
 
-function SystemHealthCard({ data, onGo }) {
+function SystemHealthCard({ data }) {
   const health = data.health || {}
   const overall = health.overall || { status: 'warning', label: '待读取', summary: '正在读取系统状态。' }
   const tagColor = { success: 'green', warning: 'orange', error: 'red', info: 'blue' }[overall.status] || 'default'
@@ -1131,10 +1131,10 @@ function SystemHealthCard({ data, onGo }) {
       extra={<Tag color={tagColor}>{overall.label}</Tag>}
     >
       <Alert
-        type={overall.status === 'error' ? 'error' : overall.status === 'warning' ? 'warning' : 'info'}
+        type={overall.status === 'error' ? 'error' : overall.status === 'warning' ? 'warning' : overall.status === 'success' ? 'success' : 'info'}
         showIcon
         message={overall.summary}
-        description="状态会随控制台轮询刷新；打开此页不会自动请求海航接口。"
+        description="状态自动刷新；打开页面不会自动请求海航接口。"
       />
       <div className="health-grid">
         {(health.items || []).map((item) => (
@@ -1148,8 +1148,6 @@ function SystemHealthCard({ data, onGo }) {
               <div className="health-item-detail">{item.detail}</div>
               <div className="health-item-meta">{item.updated_at ? `最近记录：${formatTs(item.updated_at)}` : '暂无运行记录'}</div>
             </div>
-            {item.key === 'notify' && onGo && <Button type="link" size="small" onClick={() => onGo('notify')}>去验证</Button>}
-            {item.key === 'query' && onGo && <Button type="link" size="small" onClick={() => onGo('flights')}>去查价</Button>}
           </div>
         ))}
       </div>
@@ -1157,7 +1155,7 @@ function SystemHealthCard({ data, onGo }) {
   )
 }
 
-function MonitorSettings({ data, onChanged, msg, onGo }) {
+function MonitorSettings({ data, onChanged, msg }) {
   const cfg = data.config
   const [busy, setBusy] = useState('')
   const [start, setStart] = useState(() => dayjs(cfg.monitor_window?.start || '07:00', 'HH:mm'))
@@ -1236,7 +1234,7 @@ function MonitorSettings({ data, onChanged, msg, onGo }) {
 
   return (
     <div>
-      <SystemHealthCard data={data} onGo={onGo} />
+      <SystemHealthCard data={data} />
       <TicketSetup cfg={cfg} onChanged={onChanged} msg={msg} />
 
       {/* 实时查价（防风控） */}
@@ -3240,7 +3238,7 @@ export default function App() {
             <Notifications data={data} onChanged={refresh} msg={msg} />
           </div>
           <div style={{ display: tab === 'monitor' ? 'block' : 'none' }}>
-            <MonitorSettings data={data} onChanged={refresh} msg={msg} onGo={setTab} />
+            <MonitorSettings data={data} onChanged={refresh} msg={msg} />
           </div>
           <div style={{ display: tab === 'history' ? 'block' : 'none' }}>
             <History data={data} autoRefresh={historyAuto} setAutoRefresh={setHistoryAuto} msg={msg} refresh={refresh} />

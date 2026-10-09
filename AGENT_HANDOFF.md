@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 项目快照（2026-10-09，第 15 轮迭代完成）
+## 1. 项目快照（2026-10-09，第 16 轮迭代完成）
 
 - **是什么**：海航随心飞（666/2666 会员专享价）机票低价监控 + 航线查询控制台。监控任务命中低价（≤199 元）自动推微信/飞书等渠道通知；航线查询基于底表静态数据 + 官方实时查价（原价/优惠价/税费/经停/余票）。
 - **路径**：`/Users/Wcg/Desktop/Project_local/海航监控`（用户桌面，会持续迭代）
@@ -16,12 +16,12 @@
   - 本轮验收：web_api 与 daemon 均已由 Python 进程运行，web_api 监听 `127.0.0.1:8501` 并已加载 date-aware HNA overlay 底表；自扫 / watchdog 本轮未在 `pgrep` 中发现，需以后续运行时检查为准。
   - 自扫 `sync_from_price_api.py`：**已跑完退出**（1298 任务：done 1234 / failed 64，进度文件 updated 2026-09-06 11:01，输出 `/tmp/autoscan.log`）；failed 清单在 `data/sediment/autoscan_failed_routes.json`（不入库）
   - 进度汇报 watchdog：当前未运行（自扫已结束；如需重新监控以实时 `pgrep` 结果为准）。
-- **git HEAD**：第 15 轮后台可观测性与控制台展示，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `ecd5444`（v0930，数据页标题 v0929）。
-- **验证基线**：pytest 187 passed；`pnpm build` 成功，当前产物为 `web/dist/assets/index-B0JXgdGI.js` / `index-BPuE6Zkm.css`（dist 不入库）。
+- **git HEAD**：第 16 轮简化系统健康状态，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `ecd5444`（v0930，数据页标题 v0929）。
+- **验证基线**：pytest 188 passed；`pnpm build` 成功，当前产物为 `web/dist/assets/index-BqQ8R7Hf.js` / `index-CpdIBLfL.css`（dist 不入库）。
 - **底表同步口径**：`666m.html` / `2666m.html` 是新日期的产品档位、班期、时刻和有效日期权威源；只覆盖同一业务键的日期交集，未覆盖旧日期保留；CSV 只补机场/IATA和审计，历史底表中的 CSV-only 记录作为回退保留；同一业务键多时刻保留在 `schedule_variants`，单日/区间查询按档位和日期展开。
 - **当前底表**：`flights_normalized.json` 2502 条，来源 `both=1470` / `hna=982` / `csv=50`，`product_conflict=0`；本轮重建后继续回填已有稳定观测，快照位于被忽略的 `data/sediment/snapshots/`。
 - **底表可观测信息**：`/api/state.bottom_table` 返回底表最早/最晚有效日期、有效记录数、最新固化时间、最近一次 HNA666 同步版本/时间和来源策略；日期范围只表示底表总体边界，具体可查性仍由班期、档位和航班记录决定。
-- **系统健康信息**：`/api/state.health` 聚合票据、实时查价、daemon 心跳、通知历史四项；健康摘要不主动请求海航接口，daemon/查价运行态只写入被忽略的 `runtime_state.json`，通知状态沿用 `notification_history.jsonl`。
+- **系统健康信息**：`/api/state.health` 聚合监控链路、查价票据、微信 / 飞书通知三项；健康摘要不主动请求海航接口，daemon/查价运行态只写入被忽略的 `runtime_state.json`，飞书状态与通知记录沿用现有运行态和 `notification_history.jsonl`。
 - **开源化状态（已完成）**：README 已改为开源版并统一仓库名 `hnair-fare-hawk`；MIT LICENSE + assets/readme/ 截图已入库；`config.example.json` 已补全为完整模板。**GitHub 已建仓并推送**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。源码无硬编码凭证。
 
 ---
@@ -42,7 +42,7 @@
 | `backend/city_codes.py` / `observations.py` / `third_party.py` / `channels.py` / `feishu_ws.py` | 城市码、实时观测覆盖、第三方校正、多渠道通知、飞书长连接 |
 | `scripts/sedimentation/` | 底表构建/更新管线：`build_normalized.py`、`load_hna666.py`、`compare.py`、`update.py`、`sync_from_price_api.py`（免费自扫并自动固化）、`apply_observations.py`、`sync_third_party.py` |
 | `data/sediment/` | `flights_normalized.json`(2502 条，含 `schedule_variants`)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
-| `tests/` | pytest 187 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
+| `tests/` | pytest 188 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
 | `docs/` | `notify_channels_guide.md`（渠道配置）、`plus-remain-seat-feasibility.md`、`消息通知渠道调研.md` |
 
 ---
@@ -116,7 +116,7 @@ lsof -nP -i :8501   # 端口占用/连接状况
 
 ### 6.3 验证纪律
 1. **前端改动**：必须 `pnpm build` 成功；涉及交互（表单/弹窗/日历/表格）需 Playwright 冒烟——系统 Chrome `executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`，可用 `/tmp/hn-smoke`（playwright-core + 系统 Chrome，2026-09-06 用过）或 `/Users/Wcg/.npm/_npx/360550e4913b8759/node_modules/playwright`；可参考 `/tmp/smoke_r8.mjs`、`/tmp/hn-smoke/smoke2.js` 等既有脚本（注意：多 tab 常驻下表格/选项定位必须用 `:visible` 或可见 Dropdown 限定，antd 两字按钮会插空格）。
-2. **后端改动**：必须全量 `pytest tests/ -q`（181 个），新增逻辑配套用例。
+2. **后端改动**：必须全量 `pytest tests/ -q`（当前 188 个），新增逻辑配套用例。
 3. **热加载边界**：改前端 → build 即可（web_api 静态托管 dist，无需重启）；**改后端 Python → 必须按 §3 规范重启 web_api/daemon**（内存代码）。
 4. **测试时间炸弹**：后端不写"相对今天"的硬限制/断言（如"过去日期查空"）；锚点日期用固定值（如 2026-10-10）。
 5. 长驻服务任何操作遵守 §3 重启规范。

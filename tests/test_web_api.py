@@ -61,6 +61,25 @@ def test_state_returns_sane_shape(api_server):
     assert isinstance(body["tasks"], list)
 
 
+def test_system_health_groups_dependencies_into_three_items(api_server):
+    _, _ = api_server
+    health = web_api._build_system_health(
+        {
+            "status": "stopped",
+            "plus_curl": "curl https://app.hnair.com/ffl/airLowFareSearch",
+            "send_keys": ["SCTmasked"],
+            "wechat": {"enabled": True},
+            "feishu": {"enabled": False},
+        },
+        [],
+        [],
+    )
+
+    assert [item["key"] for item in health["items"]] == ["monitor", "ticket", "notify"]
+    assert {item["title"] for item in health["items"]} == {"监控链路", "查价票据", "微信 / 飞书通知"}
+    assert all("query" not in item["key"] for item in health["items"])
+
+
 def test_add_and_delete_task(api_server):
     base, tmp = api_server
     payload = {
