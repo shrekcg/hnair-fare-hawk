@@ -442,13 +442,41 @@ def meta() -> Dict[str, Any]:
         source_dist[rec.get("source", "")] = source_dist.get(rec.get("source", ""), 0) + 1
 
     version: Any = None
+    sync_version: Any = None
     try:
         versions = json.loads((SEDIMENT_PATH.parent / "versions.json").read_text(encoding="utf-8"))
         vlist = versions.get("versions", [])
         if vlist:
             version = vlist[-1]
+            sync_version = next(
+                (item for item in reversed(vlist) if item.get("source_policy") or item.get("upstream_commits")),
+                None,
+            )
     except (OSError, ValueError):
         pass
+
+    effective_ranges = []
+    for rec in records:
+        for item in rec.get("effective_dates") or []:
+            if isinstance(item, (list, tuple)) and len(item) >= 2 and item[0] and item[1]:
+                effective_ranges.append((str(item[0]), str(item[1])))
+    effective_ranges.sort()
+    coverage = {
+        "record_count": len(records),
+        "active_record_count": sum(1 for rec in records if rec.get("effective_dates")),
+        "date_start": effective_ranges[0][0] if effective_ranges else "",
+        "date_end": max((item[1] for item in effective_ranges), default=""),
+        "range_count": len(effective_ranges),
+        "updated_at": (version or {}).get("updated_at", "") if isinstance(version, dict) else "",
+        "update_action": (version or {}).get("action") or (version or {}).get("source_policy", "") if isinstance(version, dict) else "",
+        "version": (version or {}).get("version") if isinstance(version, dict) else None,
+        "sync_updated_at": (sync_version or {}).get("updated_at", "") if isinstance(sync_version, dict) else "",
+        "sync_version": (sync_version or {}).get("version") if isinstance(sync_version, dict) else None,
+        "source_policy": (sync_version or {}).get("source_policy", "") if isinstance(sync_version, dict) else "",
+        "upstream_commits": (sync_version or {}).get("upstream_commits", {}) if isinstance(sync_version, dict) else {},
+        "product_dist": product_dist,
+        "source_dist": source_dist,
+    }
 
     city_list = sorted({f"{c}（{'/'.join(sorted(ias))}）" for c, ias in cities.items()})
     return {
@@ -458,6 +486,7 @@ def meta() -> Dict[str, Any]:
         "airports": airports,
         "product_dist": product_dist,
         "source_dist": source_dist,
+        "coverage": coverage,
         "tier_block_rules": tier_block_rules(),
         "generated_at": f"{date.today().isoformat()}",
     }

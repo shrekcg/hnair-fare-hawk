@@ -1,7 +1,7 @@
 {
  "generated_at": "2026-10-09",
  "count": 2502,
- "note": "source_policy=date-aware-hna-overlay；HNA666 新数据仅覆盖日期交集，未覆盖日期保留旧底表；CSV 仅补机场/IATA并保留审计字段；多时刻保存在 schedule_variants；查询观测固化: 2026-09-20 00:00:00",
+ "note": "source_policy=date-aware-hna-overlay；HNA666 新数据仅覆盖日期交集，未覆盖日期保留旧底表；CSV 仅补机场/IATA并保留审计字段；多时刻保存在 schedule_variants；查询观测固化: 2026-09-20 00:00:00；查询观测固化: 2026-12-06 00:00:00",
  "records": [
   {
    "flight_no": "8L9501",
@@ -181822,15 +181822,17 @@
    "origin": {
     "city": "北京",
     "airport": "北京首都国际机场",
-    "iata": "PEK"
+    "iata": "PEK",
+    "terminal": "T2"
    },
    "dest": {
     "city": "深圳",
     "airport": "深圳宝安国际机场",
-    "iata": "SZX"
+    "iata": "SZX",
+    "terminal": "T3"
    },
    "dep_time": "08:30",
-   "arr_time": "11:50",
+   "arr_time": "11:55",
    "days": [
     1,
     2,
@@ -181947,7 +181949,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 120
   },
   {
    "flight_no": "HU7702",
@@ -182224,8 +182233,8 @@
     "iata": "SZX",
     "terminal": "T3"
    },
-   "dep_time": "20:30",
-   "arr_time": "23:50",
+   "dep_time": "19:30",
+   "arr_time": "23:00",
    "days": [
     1,
     2,
@@ -182354,7 +182363,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 120
   },
   {
    "flight_no": "HU7714",
@@ -182488,15 +182498,17 @@
    "origin": {
     "city": "北京",
     "airport": "北京首都国际机场",
-    "iata": "PEK"
+    "iata": "PEK",
+    "terminal": "T2"
    },
    "dest": {
     "city": "深圳",
     "airport": "深圳宝安国际机场",
-    "iata": "SZX"
+    "iata": "SZX",
+    "terminal": "T3"
    },
-   "dep_time": "21:30",
-   "arr_time": "01:10",
+   "dep_time": "20:45",
+   "arr_time": "00:05",
    "days": [
     1,
     2,
@@ -182620,7 +182632,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 120
   },
   {
    "flight_no": "HU7716",

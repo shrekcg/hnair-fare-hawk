@@ -1,6 +1,7 @@
+import json
 import time
 
-from backend.state import AlertStateManager
+from backend.state import AlertStateManager, read_runtime_health, record_price_query_health, update_runtime_health
 
 
 def test_backoff_exponential_and_success_reset(tmp_path):
@@ -25,3 +26,14 @@ def test_backoff_exponential_and_success_reset(tmp_path):
 def test_backoff_caps_at_one_hour():
     delay = AlertStateManager._backoff_delay_seconds(6)  # 5*2^5=160min -> 封顶 60
     assert delay == 3600
+
+
+def test_runtime_health_is_shared_without_secrets(tmp_path):
+    path = str(tmp_path / "runtime_state.json")
+    update_runtime_health(path, "daemon", {"state": "sleeping", "at": "2026-10-10T10:00:00"})
+    record_price_query_health(path, "plus", "ok", "manual")
+
+    health = read_runtime_health(path)
+    assert health["daemon"]["state"] == "sleeping"
+    assert health["price_query"]["plus"]["status"] == "ok"
+    assert "token" not in json.dumps(health, ensure_ascii=False).lower()

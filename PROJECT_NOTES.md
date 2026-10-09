@@ -3,7 +3,11 @@
 > 本文件是本项目（`/Users/Wcg/Desktop/Project_local/海航监控`）的常驻说明，任何 agent 接手前先读我。
 > 更新时间：2026-10-09
 
-## 当前迭代（2026-10-09，第 14 轮）
+## 当前迭代（2026-10-09，第 15 轮）
+
+- [x] **底表可用范围卡片**：总览新增底表覆盖起止日期、有效航班记录数、最近更新、最近一次 HNA666 同步和来源策略；通过 `/api/state.bottom_table` 下发，不把最早/最晚日期误当成每条航线都可查。
+- [x] **系统健康卡片**：监控设置顶部新增票据、实时查价、后台监控、通知提醒四项状态；daemon 心跳和手动/后台查价结果写入忽略的 `runtime_state.json`，通知沿用 `notification_history.jsonl`，页面只展示摘要，不主动触发海航请求。
+- [x] **验证**：`.venv/bin/python -m pytest tests/ -q` → 187 passed；`cd web && env -u ELECTRON_RUN_AS_NODE pnpm build` 成功；8501 `/api/state` 与总览/监控设置页面冒烟通过；浅色/暗色主题均检查通过。
 
 - [x] **HNA666 底表权威同步**：上游 `HNA666-flight-map` 已更新到 `ecd5444`（README v0930，数据页 v0929）；新版 `666m.html` / `2666m.html` 已接入，旧 `*fms.html` 仅兼容回退。
 - [x] **按日期覆盖合并**：新 HNA666 数据只覆盖同一业务键的日期交集，未覆盖的旧日期继续保留；CSV 仅补机场/IATA 与审计，历史底表已有的 CSV-only 记录作为回退；`66666.html` 不参与可兑档位推断。

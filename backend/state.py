@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from datetime import datetime
 from typing import Any, Dict
 
 import portalocker
@@ -29,6 +30,7 @@ class AlertStateManager:
             "price_alerts": {},
             "token_alert": {"last_ts": 0},
             "task_backoff": {},
+            "health": {},
         }
 
     def _ensure_file(self) -> None:
@@ -57,6 +59,8 @@ class AlertStateManager:
             data["price_alerts"] = {}
         if not isinstance(data.get("token_alert"), dict):
             data["token_alert"] = {"last_ts": 0}
+        if not isinstance(data.get("health"), dict):
+            data["health"] = {}
 
         return data
 
@@ -167,3 +171,71 @@ class AlertStateManager:
         if task_id in backoff:
             backoff.pop(task_id)
             self._save_state(data)
+
+
+def _mutate_runtime_state(state_path: str, mutate: Any) -> Dict[str, Any]:
+    """在一次文件锁内读改写运行态，供 web_api 与 daemon 共享健康信息。"""
+    with portalocker.Lock(state_path, mode="a+", timeout=5, encoding="utf-8") as f:
+        f.seek(0)
+        raw = f.read().strip()
+        try:
+            data = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        health = data.setdefault("health", {})
+        if not isinstance(health, dict):
+            health = {}
+            data["health"] = health
+        mutate(data, health)
+        f.seek(0)
+        f.truncate()
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush()
+        return health
+
+
+def read_runtime_health(state_path: str = "runtime_state.json") -> Dict[str, Any]:
+    """读取不含凭证的运行健康摘要。"""
+    with portalocker.Lock(state_path, mode="a+", timeout=5, encoding="utf-8") as f:
+        f.seek(0)
+        raw = f.read().strip()
+    try:
+        data = json.loads(raw) if raw else {}
+    except json.JSONDecodeError:
+        return {}
+    health = data.get("health") if isinstance(data, dict) else {}
+    return dict(health) if isinstance(health, dict) else {}
+
+
+def update_runtime_health(state_path: str, key: str, payload: Dict[str, Any]) -> None:
+    """更新一项运行健康信息，不记录票据、请求体或其他凭证。"""
+    _mutate_runtime_state(state_path, lambda _data, health: health.__setitem__(key, dict(payload)))
+
+
+def record_price_query_health(
+    state_path: str,
+    fare_type: str,
+    status: str,
+    source: str,
+    detail: str = "",
+) -> None:
+    """记录最近一次原价/PLUS 查价结果，供控制台展示。"""
+    fare = "plus" if fare_type == "plus" else "normal"
+    payload = {
+        "status": str(status or "unknown"),
+        "source": str(source or "unknown"),
+        "at": datetime.now().isoformat(timespec="seconds"),
+    }
+    if detail:
+        payload["detail"] = str(detail)[:120]
+
+    def mutate(_data: Dict[str, Any], health: Dict[str, Any]) -> None:
+        prices = health.setdefault("price_query", {})
+        if not isinstance(prices, dict):
+            prices = {}
+            health["price_query"] = prices
+        prices[fare] = payload
+
+    _mutate_runtime_state(state_path, mutate)

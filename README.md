@@ -33,7 +33,7 @@
  
  - **静态与实时分离**：航线 / 班期 / 可飞日期 / 档位规则，以及已确认稳定的起降时刻 / 航站楼 / 经停来自本地底表；价格 / 余票 / 舱位仍实时查询。实时查价发现基础事实变化时会自动更新底表，价格快照不会写入底表。
  - **档位×日期规则**：666 档屏蔽春运 / 五一 / 暑运 / 十一，2666 档仅屏蔽春运 / 暑运；规则单一事实源（`data/sediment/tier_block_rules.json`），改数据即可，不动代码。
- - **状态三通道**：运行状态 = 文字 + 圆点 + 颜色，不依赖单一信号；浅 / 暗主题，移动端可用。
+- **状态可观测**：总览展示底表当前可查范围；监控设置展示票据、实时查价、后台监控、通知提醒四条链路的状态，不依赖单一信号；浅 / 暗主题，移动端可用。
  - **防风控**：前端限频锁 + 后端最小间隔 + 429 自动退避；监控频率可按时段配置。
  - **低成本**：纯标准库 HTTP 后端 + React 单页前端，无数据库、无 Docker，个人电脑即可常驻。
  
@@ -61,7 +61,9 @@
  
  1. **“监控设置 → 抓包票据”**粘贴你在海航官网/App 抓取的查询接口 cURL（普通票价入口 `airLowFareSearch`、PLUS 专享入口 `ffl/airLowFareSearch`，抓一份即可自动派生另一档）。票据与令牌仅存本地 `config.json`，**不入版本库**。
  2. **“航线查询”**选出发 / 到达 / 日期，把心仪航班“转为监控任务”，设置目标价与余票条件。
- 3. 命中低价后按已配置渠道推送（微信 Server酱 / 飞书 / 企业微信 / 钉钉 / Bark / ntfy）。
+3. 命中低价后按已配置渠道推送（微信 Server酱 / 飞书 / 企业微信 / 钉钉 / Bark / ntfy）。
+
+总览的「底表可用范围」用于确认当前底表覆盖的最早/最晚日期和最近更新批次；监控设置的「系统健康」只读取最近运行结果，不会因为打开页面自动触发查价。
  
  > 票据与令牌、任务、运行日志（`config.json` / `tasks.json` / `*.log` 等）均被 `.gitignore` 排除；请勿提交任何含 Cookie / token 的文件。
  
@@ -80,7 +82,7 @@
  
  ```text
  web/                  React 18 + Ant Design 5 控制台（Vite 构建）
- web_api.py            轻量 Web API（标准库 http.server，127.0.0.1:8501）
+web_api.py            轻量 Web API（标准库 http.server，127.0.0.1:8501）
  daemon.py             监控循环：轮询查价 → 判定 → 通知
  backend/              fetcher（官方查价）/ sediment（底表）/ channels（多渠道）/ feishu_ws（卡片回执）
  data/sediment/        底表静态数据与档位规则（入版本库）
@@ -97,7 +99,9 @@
   - `66666.html` 是全量计划底册，不用于推断可兑档位；HNA666 新批次覆盖旧批次时直接以新批次为准；
   - 第三方校正只更新起降时刻 / 航站楼 / 经停等基础事实，不覆盖航线集合、班期、可飞日期与档位。
  
-   加工产物：`data/sediment/flights_normalized.json`；更新入口为 `.venv/bin/python scripts/sedimentation/update.py --hna-only`。档位×日期屏蔽规则见 `data/sediment/tier_block_rules.json`（单一事实源）。
+  加工产物：`data/sediment/flights_normalized.json`；更新入口为 `.venv/bin/python scripts/sedimentation/update.py --hna-only`。档位×日期屏蔽规则见 `data/sediment/tier_block_rules.json`（单一事实源）。
+
+  控制台通过 `/api/state` 暴露底表元信息（覆盖起止日期、记录数、最近版本和最近一次 HNA666 同步时间），用于判断数据批次，不替代逐航班的班期/档位查询。
  
  - **价格 / 余票 / 舱位**非底表数据，由官方接口**实时查价**，仅作个人监控参考，绝不回写底表。实时接口返回的起降时刻、航站楼、经停类型与明细会写入观测并自动固化到底表；**税费（tax）**沿用阶段内稳定规则固化进底表（见 `scripts/sedimentation/apply_observations.py`）。
  

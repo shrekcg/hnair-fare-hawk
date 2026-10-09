@@ -33,6 +33,7 @@ def api_server(tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod, "STATE_PATH", tmp_path / "runtime_state.json")
     monkeypatch.setattr(app_mod, "LOG_PATH", tmp_path / "run_log.txt")
     monkeypatch.setattr(app_mod, "HISTORY_PATH", tmp_path / "price_history.jsonl")
+    monkeypatch.setattr(web_api, "STATE_PATH", str(tmp_path / "runtime_state.json"))
 
     # web_api 内部用的是 app 模块的路径，重新加载一份独立配置到临时目录
     import importlib
@@ -55,7 +56,7 @@ def test_state_returns_sane_shape(api_server):
     r = requests.get(f"{base}/api/state", timeout=5)
     assert r.status_code == 200
     body = r.json()
-    assert set(["config", "tasks", "history", "stats", "logs"]) <= set(body.keys())
+    assert set(["config", "tasks", "history", "stats", "logs", "bottom_table", "health"]) <= set(body.keys())
     assert body["config"]["status"] in ("running", "stopped")
     assert isinstance(body["tasks"], list)
 

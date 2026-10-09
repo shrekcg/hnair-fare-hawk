@@ -170036,6 +170036,18 @@
    },
    "product_conflict": 0,
    "snapshot": "data/sediment/snapshots/flights_normalized_20261009T114928.json"
+  },
+  {
+   "version": 14168,
+   "updated_at": "2026-10-09 13:48:15",
+   "action": "apply_observations",
+   "changed": 3,
+   "count": 2502,
+   "product_dist": {
+    "666/2666": 1748,
+    "2666": 754
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261009T134815.json"
   }
  ]
 }

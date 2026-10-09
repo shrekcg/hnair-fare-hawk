@@ -21,7 +21,7 @@ from backend.notifier import (
     tier_text,
 )
 from backend.scheduler import get_next_interval_seconds
-from backend.state import AlertStateManager
+from backend.state import AlertStateManager, record_price_query_health, update_runtime_health
 from city_codes import code_to_city_only
 from scripts.sedimentation.apply_observations import apply as apply_observations
 
@@ -113,6 +113,29 @@ def append_log(message: str) -> None:
     with portalocker.Lock(LOG_PATH, mode="a", timeout=5, encoding="utf-8") as f:
         f.write(line)
         f.flush()
+
+
+def _write_daemon_health(state: str, detail: str = "") -> None:
+    """写入 daemon 心跳；失败不影响监控主循环。"""
+    try:
+        payload = {
+            "state": state,
+            "pid": os.getpid(),
+            "at": datetime.now().isoformat(timespec="seconds"),
+        }
+        if detail:
+            payload["detail"] = detail[:120]
+        update_runtime_health(STATE_PATH, "daemon", payload)
+    except Exception:  # noqa: BLE001 运行态展示不可阻断监控
+        pass
+
+
+def _record_price_health(fare_type: str, status: str) -> None:
+    """记录查价状态；运行态文件故障不影响价格监控。"""
+    try:
+        record_price_query_health(STATE_PATH, fare_type, status, "daemon")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def append_history(record: Dict[str, Any]) -> None:
@@ -476,7 +499,10 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
                         fare_type=fare_type,
                     )
                     queried[cache_key] = (status, fares)
+                    _record_price_health(fare_type, status)
             except TokenExpiredError as exc:
+                if not reuse:
+                    _record_price_health(fare_type, "token_expired")
                 state_mgr.mark_task_failure(task_id)
                 reason = str(exc)
                 append_log(f"[鉴权失败] {reason}（该任务进入退避）")
@@ -637,6 +663,7 @@ def main() -> None:
     append_log(f"状态管理器已初始化，价格提醒冷却期：{alert_cooldown_hours}小时")
 
     append_log("daemon 已启动。")
+    _write_daemon_health("starting")
     monitor_window_active: bool | None = None
 
     while True:
@@ -648,6 +675,7 @@ def main() -> None:
 
         if status != "running":
             monitor_window_active = None
+            _write_daemon_health("stopped", "监控开关已关闭")
             time.sleep(check_interval)
             continue
 
@@ -661,12 +689,14 @@ def main() -> None:
             if monitor_window_active is not False:
                 append_log(f"当前不在监控时段（{start_hhmm}-{end_hhmm}），daemon 待机中。")
             monitor_window_active = False
+            _write_daemon_health("waiting", f"不在监控时段（{start_hhmm}-{end_hhmm}）")
             time.sleep(check_interval)
             continue
 
         if monitor_window_active is not True:
             append_log(f"进入监控时段（{start_hhmm}-{end_hhmm}），开始执行监控。")
         monitor_window_active = True
+        _write_daemon_health("running", "正在执行监控查询")
 
         saw_prices = run_one_round(state_mgr)
 
@@ -682,6 +712,7 @@ def main() -> None:
             # 无价：拉长轮询，减少无效请求，封顶夜间上限的 2 倍。
             wait_seconds = min(int(wait_seconds * 1.5), night_max * 2)
             append_log(f"本轮无价格数据，下一轮间隔拉长至 {wait_seconds} 秒。")
+        _write_daemon_health("sleeping", f"下一轮约 {wait_seconds} 秒后执行")
         sleep_with_status_check(wait_seconds, check_interval)
 
 

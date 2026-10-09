@@ -2,14 +2,14 @@
 
 > 用法：把下面整段（含「【粘贴开始】…【粘贴结束】」之间内容）直接粘贴给接手 agent 作为第一轮 prompt，
 > 或由用户在对话里 @ 新 agent 并发送本文件路径让其先读。
-> 更新：2026-10-09（第 14 轮 HNA666 底表权威同步）。
+> 更新：2026-10-09（第 15 轮底表可观测性与系统健康状态）。
 
 【粘贴开始】
 
 你接手「海航监控」项目，路径 `/Users/Wcg/Desktop/Project_local/海航监控`，项目根在用户桌面，会持续迭代。
 
 **开始之前（必读）**
-1. 完整读 `AGENT_HANDOFF.md`（项目快照 + 协作准则 + 遗留事项，是总入口）、`README.md`（架构/启动/票据）、`PROJECT_NOTES.md`（迭代历史与关键结论，最新为第 14 轮）。
+1. 完整读 `AGENT_HANDOFF.md`（项目快照 + 协作准则 + 遗留事项，是总入口）、`README.md`（架构/启动/票据）、`PROJECT_NOTES.md`（迭代历史与关键结论，最新为第 15 轮）。
 2. 执行 `cd /Users/Wcg/Desktop/Project_local/海航监控 && git log --oneline -10` 了解最近工作；确认 `git status` 干净（当前应为干净；如文档收尾未提交，先看 git log 是否已有 docs 提交）。
 3. 确认服务在跑：`pgrep -fl "daemon.py|web_api.py|sync_from_price_api|progress_reporter"`（web_api 端口 8501，仅 127.0.0.1）。pid 文件可能过期，一律以 pgrep/lsof 为准；⚠️ 实测杀掉进程后系统会自动拉起，无需手动 nohup。
 
@@ -18,13 +18,13 @@
 **协作契约（必须遵守，详见 AGENT_HANDOFF.md §6）**
 - Git：每批功能一个提交（`feat: 第 N 轮迭代 — …` / `docs:` / `data:` / `fix:`，中文、可读），提交信息末尾附验证结果；工作区保持干净；运行数据/凭证（config.json、tasks.json、runtime_state.json、notification_history.jsonl、web/dist/、data/sediment/autoscan_*.json 等）绝不入库。
 - 改动：最小改动、只动相关文件；改前先读再改；不添加臆测功能；前端改默认补暗色主题、后端改默认补 pytest 用例；破坏性/不可逆操作先问用户。
-- 验证：前端改必 `cd web && env -u ELECTRON_RUN_AS_NODE pnpm build` 成功，交互涉及时用 Playwright 冒烟（系统 Chrome：`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，参考 `/tmp/hn-smoke` 的 playwright-core 脚本）；后端改必 `.venv/bin/python -m pytest tests/ -q` 全量（当前 184 passed）。
+- 验证：前端改必 `cd web && env -u ELECTRON_RUN_AS_NODE pnpm build` 成功，交互涉及时用 Playwright 冒烟（系统 Chrome：`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，参考 `/tmp/hn-smoke` 的 playwright-core 脚本）；后端改必 `.venv/bin/python -m pytest tests/ -q` 全量（当前 187 passed）。
 - 热加载边界：改前端 build 即可，web_api 无需重启；**改后端 Python 必须重启对应服务**——按 AGENT_HANDOFF.md §3：先 `lsof -nP -i :8501` 确认端口释放，kill 要同时停 bash 包装 + Python 子进程，启动用 `env -u ELECTRON_RUN_AS_NODE .venv/bin/python web_api.py` 且必须由 harness 以 run_in_background 方式运行（严禁命令里 `&` 自后台化，进程组会被清理）。
 - 测试时间炸弹：后端不得写"相对今天"的硬限制/断言，锚点日期用固定值（如 2026-10-10）。
 - 每轮收尾：更新 README（结构性变化）/ PROJECT_NOTES（进度条目）/ AGENT_HANDOFF（§1 快照与机制如有变化），并更新 agent 侧记忆；然后 git 提交，最后 `git status` 干净；远端已配置（origin=shrekcg/hnair-fare-hawk），正常迭代后可 `git push`。
 - 敏感约束：任何输出不回显完整凭证（SendKey 掩码、AppSecret 永不回显、票据摘要去 query）；不读 `.project_config.toml` / `.vault.toml`。
 
-**当前基线（2026-10-09，第 14 轮完成）**：pytest 185 passed；前端沿用 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`；底表 2502 条，HNA666 上游 `ecd5444`，生产入口为 `scripts/sedimentation/update.py --hna-only`；git HEAD 以 `git log` 为准。
+**当前基线（2026-10-09，第 15 轮完成）**：pytest 187 passed；前端构建产物为 `web/dist/assets/index-B0JXgdGI.js` / `index-BPuE6Zkm.css`；底表 2502 条，HNA666 上游 `ecd5444`，生产入口为 `scripts/sedimentation/update.py --hna-only`；`/api/state` 新增 `bottom_table` 与 `health` 摘要；git HEAD 以 `git log` 为准。
 
 **底表同步口径**：新版 `666m.html` / `2666m.html` 权威决定新日期的产品、班期、时刻和有效日期；冲突日期以新数据覆盖，未覆盖日期保留旧底表；CSV 仅补机场/IATA与审计，历史底表已有的 CSV-only 记录作为回退；同一业务键多时刻写入 `schedule_variants`，单日/区间查询按档位和日期展开；`66666.html` 不参与可兑档位推断。
 

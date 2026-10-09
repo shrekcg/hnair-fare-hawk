@@ -24,6 +24,13 @@ def test_records_loaded(loaded):
     assert all({"flight_no", "carrier", "origin", "dest", "product", "days", "effective_dates"} <= set(r.keys()) for r in loaded[:10])
 
 
+def test_meta_exposes_bottom_table_coverage():
+    coverage = sediment.meta()["coverage"]
+    assert coverage["record_count"] >= 1700
+    assert coverage["date_start"] <= "2026-10-10" <= coverage["date_end"]
+    assert coverage["sync_version"]
+
+
 def test_matches_product_split_rule():
     """product 必须按 / 切分判成员：2666 记录不能匹配 666。"""
     rec_2666 = {"product": "2666"}

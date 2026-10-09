@@ -64,10 +64,12 @@ import backend.feishu_ws as feishu_ws  # noqa: E402
 from backend.channels import CHANNEL_LABELS, build_confirm_card, send_channel  # noqa: E402
 from city_codes import city_options, code_to_city_only, code_to_airport_name, resolve_code  # noqa: E402
 from scripts.sedimentation.apply_observations import apply as apply_observations  # noqa: E402
+from backend.state import read_runtime_health, record_price_query_health  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("WEB_API_PORT", "8501"))
 DIST_DIR = os.path.join(BASE_DIR, "web", "dist")
+STATE_PATH = os.path.join(BASE_DIR, "runtime_state.json")
 
 MIME_MAP = {
     ".html": "text/html; charset=utf-8",
@@ -247,6 +249,144 @@ def _sanitize_config(config: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _health_item(key: str, title: str, status: str, label: str, detail: str, updated_at: str = "") -> Dict[str, Any]:
+    return {
+        "key": key,
+        "title": title,
+        "status": status,
+        "label": label,
+        "detail": detail,
+        "updated_at": updated_at,
+    }
+
+
+def _health_age_seconds(value: Any) -> Optional[float]:
+    try:
+        stamp = datetime.fromisoformat(str(value))
+        now = datetime.now(stamp.tzinfo) if stamp.tzinfo else datetime.now()
+        return max(0.0, (now - stamp).total_seconds())
+    except (TypeError, ValueError):
+        return None
+
+
+def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], notification_history: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """聚合票据、查价、daemon、通知四条真实运行链路，不主动发起外部请求。"""
+    runtime = read_runtime_health(STATE_PATH)
+    price_runtime = runtime.get("price_query") if isinstance(runtime.get("price_query"), dict) else {}
+    price_entries = [item for item in price_runtime.values() if isinstance(item, dict)]
+    failure_statuses = {"token_expired", "error", "network", "parse", "no_ticket"}
+    has_price_failure = any(item.get("status") in failure_statuses for item in price_entries)
+    has_price_success = any(item.get("status") == "ok" for item in price_entries)
+    latest_price_at = max((str(item.get("at", "")) for item in price_entries), default="")
+
+    ticket_count = sum(
+        1 for key in ("plus_curl", "normal_curl") if str(config.get(key, "") or "").strip()
+    )
+    if not ticket_count:
+        ticket_status, ticket_label, ticket_detail = "error", "未配置", "尚未配置可用于查价的票据。"
+    elif has_price_failure:
+        ticket_status, ticket_label, ticket_detail = "error", "查询异常", "最近一次查价出现票据失效、接口错误或网络异常。"
+    elif has_price_success:
+        ticket_status, ticket_label, ticket_detail = "success", "已验证", f"已配置 {ticket_count} 份票据，最近一次查价已返回接口结果。"
+    else:
+        ticket_status, ticket_label, ticket_detail = "warning", "待验证", f"已配置 {ticket_count} 份票据，尚未在本次运行中完成真实查价。"
+
+    pq = config.get("price_query") or {}
+    if not pq.get("enabled", True):
+        query_status, query_label, query_detail = "info", "已关闭", "实时查价开关已关闭，底表查询仍可使用。"
+    elif has_price_failure:
+        query_status, query_label, query_detail = "error", "查询异常", "最近一次原价或 PLUS 查价没有正常完成。"
+    elif has_price_success:
+        query_status, query_label, query_detail = "success", "可查询", "最近一次原价或 PLUS 查询已返回结果。"
+    else:
+        query_status, query_label, query_detail = "warning", "待验证", "尚无最近一次实时查价结果；可在航线查询中手动验证。"
+
+    daemon = runtime.get("daemon") if isinstance(runtime.get("daemon"), dict) else {}
+    daemon_age = _health_age_seconds(daemon.get("at"))
+    enabled_task_count = sum(1 for task in tasks if task.get("enabled", True))
+    polling = config.get("polling") or {}
+    heartbeat_timeout = max(
+        90,
+        int(polling.get("day_max_sec", 240) or 240),
+        int(polling.get("night_max_sec", 600) or 600),
+    ) * 2
+    if str(config.get("status", "stopped")).lower() != "running":
+        monitor_status, monitor_label, monitor_detail = "info", "已停止", "监控开关已关闭，daemon 不会执行监控任务。"
+    elif daemon_age is None:
+        monitor_status, monitor_label, monitor_detail = "error", "无心跳", "监控已开启，但尚未收到 daemon 心跳。"
+    elif daemon_age > heartbeat_timeout:
+        monitor_status, monitor_label, monitor_detail = "error", "心跳超时", f"最近心跳已超过 {int(daemon_age // 60)} 分钟，可能需要重启服务。"
+    elif not enabled_task_count:
+        monitor_status, monitor_label, monitor_detail = "warning", "无启用任务", "daemon 正常，但当前没有启用的监控任务。"
+    else:
+        monitor_status, monitor_label, monitor_detail = "success", "运行中", "daemon 最近有心跳，且存在启用中的监控任务。"
+
+    nc = config.get("notify_channels") or {}
+    feishu = config.get("feishu") or {}
+    invalid_channels: List[str] = []
+    configured_channels: List[str] = []
+    if bool((config.get("wechat") or {}).get("enabled", True)) and config.get("send_keys"):
+        configured_channels.append("wechat")
+    if bool(feishu.get("enabled", True)):
+        if str(feishu.get("app_id", "") or "").strip() and str(feishu.get("app_secret", "") or "").strip():
+            configured_channels.append("feishu")
+        elif str(feishu.get("app_id", "") or "").strip() or str(feishu.get("app_secret", "") or "").strip():
+            invalid_channels.append("飞书")
+    channel_requirements = {
+        "wecom": ("企业微信", ("corp_id", "agent_id", "secret", "user_id")),
+        "dingtalk": ("钉钉", ("webhook",)),
+        "bark": ("Bark", ("device_key",)),
+        "ntfy": ("ntfy", ("topic",)),
+    }
+    for name, (label, required) in channel_requirements.items():
+        channel = nc.get(name) or {}
+        if not bool(channel.get("enabled", False)):
+            continue
+        if all(str(channel.get(field, "") or "").strip() for field in required):
+            configured_channels.append(name)
+        else:
+            invalid_channels.append(label)
+
+    latest_by_channel: Dict[str, Dict[str, Any]] = {}
+    for item in notification_history:
+        channel = str(item.get("channel", "") or "").strip()
+        if channel:
+            latest_by_channel[channel] = item
+    failed_channels = [
+        str(latest_by_channel[name].get("channel_label") or name)
+        for name in configured_channels
+        if name in latest_by_channel and not latest_by_channel[name].get("ok", False)
+    ]
+    untested_channels = [name for name in configured_channels if name not in latest_by_channel]
+    latest_notify_at = max((str(item.get("ts", "")) for item in latest_by_channel.values()), default="")
+    if invalid_channels or failed_channels:
+        notify_status, notify_label = "error", "发送异常"
+        notify_detail = "；".join(invalid_channels + [f"{name}最近发送失败" for name in failed_channels])
+    elif not configured_channels:
+        notify_status, notify_label, notify_detail = "info", "未配置", "尚未配置可用的通知渠道。"
+    elif untested_channels:
+        notify_status, notify_label = "warning", "待验证"
+        notify_detail = f"已配置 {len(configured_channels)} 个渠道，尚未看到全部渠道的成功发送记录。"
+    else:
+        notify_status, notify_label, notify_detail = "success", "可提醒", f"已配置 {len(configured_channels)} 个渠道，最近发送记录正常。"
+
+    items = [
+        _health_item("ticket", "票据", ticket_status, ticket_label, ticket_detail, latest_price_at),
+        _health_item("query", "实时查价", query_status, query_label, query_detail, latest_price_at),
+        _health_item("monitor", "后台监控", monitor_status, monitor_label, monitor_detail, daemon.get("at", "")),
+        _health_item("notify", "通知提醒", notify_status, notify_label, notify_detail, latest_notify_at),
+    ]
+    if any(item["status"] == "error" for item in items):
+        overall = {"status": "error", "label": "需要处理", "summary": "有功能链路异常，请按卡片提示处理。"}
+    elif any(item["status"] == "warning" for item in items):
+        overall = {"status": "warning", "label": "部分待验证", "summary": "基础服务可用，但仍有链路尚未验证或任务配置需要留意。"}
+    elif any(item["status"] == "info" for item in items):
+        overall = {"status": "info", "label": "部分未启用", "summary": "系统没有报错，但有功能当前处于关闭或未配置状态。"}
+    else:
+        overall = {"status": "success", "label": "运行正常", "summary": "票据、查价、监控和通知链路最近均无异常。"}
+    return {"overall": overall, "items": items, "checked_at": datetime.now().isoformat(timespec="seconds")}
+
+
 def _build_state() -> Dict[str, Any]:
     from app import TASKS_PATH, read_last_log_lines as _read_logs
 
@@ -258,6 +398,8 @@ def _build_state() -> Dict[str, Any]:
 
     history = read_price_history(50)
     logs = _read_logs(LOG_PATH, line_count=200)
+    notification_history = read_notify_history(50)
+    sediment_meta = sediment.meta()
 
     # 统计（从历史里聚合）
     hit_count = sum(1 for r in history if int(r.get("price") or 0) <= int(
@@ -269,7 +411,7 @@ def _build_state() -> Dict[str, Any]:
         "config": _sanitize_config(config),
         "tasks": _build_task_rows(tasks),
         # 多通道通知历史（成功/失败都记录，最多 50 条）
-        "notification_history": read_notify_history(50),
+        "notification_history": notification_history,
         # 飞书加急卡片确认回执（用户在卡片上点「确认已处理/忽略」后的记录）
         "card_confirmations": feishu_ws.read_confirmations(),
         "history": [
@@ -298,6 +440,8 @@ def _build_state() -> Dict[str, Any]:
             "hit_count_24h": hit_count,
             "history_count": len(history),
         },
+        "bottom_table": sediment_meta.get("coverage", {}),
+        "health": _build_system_health(config, tasks, notification_history),
         "logs": logs,
         "server_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
@@ -573,9 +717,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         date_str = _get_qs(qs, "date")
         config = load_config()
+
+        def record_query(fare_type: str, status: str) -> None:
+            try:
+                record_price_query_health(STATE_PATH, fare_type, status, "manual")
+            except Exception:  # noqa: BLE001 运行态展示不可阻断查价
+                pass
+
         # 防风控：总开关关闭时不再请求海航接口（前端仍可查底表航班信息）
         pq = config.get("price_query") or {}
         if not pq.get("enabled", True):
+            record_query("normal", "disabled")
+            record_query("plus", "disabled")
             _send_json(self, 200, {
                 "ok": True,
                 "disabled": True,
@@ -610,6 +763,7 @@ class Handler(BaseHTTPRequestHandler):
             has_own = bool(str(config.get(curl_key, "") or "").strip())
             has_other = bool(str(config.get(other_key, "") or "").strip())
             if not has_own and not has_other:
+                record_query(fare_type, "no_ticket")
                 prices[fare_type] = {
                     "status": "no_ticket",
                     "prices": {},
@@ -618,10 +772,13 @@ class Handler(BaseHTTPRequestHandler):
                 continue
             try:
                 status, fares = fetch_price_status(from_code, to_code, date_str, fare_type=fare_type)
+                record_query(fare_type, status)
             except TokenExpiredError:
+                record_query(fare_type, "token_expired")
                 prices[fare_type] = {"status": "token_expired", "prices": {}, "note": "票据失效或验签失败，请在「票据管理」重新抓包。"}
                 continue
             except Exception as exc:  # noqa: BLE001
+                record_query(fare_type, "error")
                 prices[fare_type] = {"status": "error", "prices": {}, "note": str(exc)}
                 continue
             pmap: Dict[str, int] = {}

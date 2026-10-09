@@ -157,6 +157,7 @@ function HitTag({ hit }) {
 function Overview({ data, onGo, onToggleStatus, onChanged, msg }) {
   const cfg = data.config
   const stats = data.stats
+  const coverage = data.bottom_table || {}
   const running = cfg.status === 'running'
   const hits = (data.history || []).filter((r) => Number(r.price) <= 500).slice(0, 50)
 
@@ -247,6 +248,29 @@ function Overview({ data, onGo, onToggleStatus, onChanged, msg }) {
           </Button>
         </div>
       </section>
+
+      <Card
+        className="coverage-card"
+        title={<Space size={8}><HistoryIcon />底表可用范围</Space>}
+        extra={coverage.version ? <Tag color="blue">版本 v{coverage.version}</Tag> : <Tag>未读取</Tag>}
+      >
+        <div className="coverage-main">
+          <div>
+            <div className="coverage-eyebrow">当前底表覆盖日期</div>
+            <div className="coverage-range mono">
+              <strong>{coverage.date_start || '—'}</strong><span>至</span><strong>{coverage.date_end || '—'}</strong>
+            </div>
+            <div className="muted">具体可查日期仍以航班班期、航线记录和档位规则为准。</div>
+          </div>
+          <Button type="link" onClick={() => onGo('flights')}>去查航线</Button>
+        </div>
+        <div className="coverage-metrics">
+          <div><span>有效航班记录</span><strong>{coverage.record_count || 0}</strong></div>
+          <div><span>最近更新</span><strong>{coverage.updated_at ? formatTs(coverage.updated_at) : '—'}</strong></div>
+          <div><span>底表同步</span><strong>{coverage.sync_updated_at ? formatTs(coverage.sync_updated_at) : '—'}</strong></div>
+          <div><span>来源</span><strong>{coverage.source_policy === 'date-aware-hna-overlay' ? 'HNA666 分日期覆盖' : (coverage.source_policy || '—')}</strong></div>
+        </div>
+      </Card>
 
       <Row className="overview-stats" gutter={[16, 16]} align="stretch">
         <Col xs={24} sm={8}>
@@ -1094,7 +1118,46 @@ function TicketSetup({ cfg, onChanged, msg }) {
   )
 }
 
-function MonitorSettings({ data, onChanged, msg }) {
+function SystemHealthCard({ data, onGo }) {
+  const health = data.health || {}
+  const overall = health.overall || { status: 'warning', label: '待读取', summary: '正在读取系统状态。' }
+  const tagColor = { success: 'green', warning: 'orange', error: 'red', info: 'blue' }[overall.status] || 'default'
+  const itemTagColor = (status) => ({ success: 'green', warning: 'orange', error: 'red', info: 'blue' }[status] || 'default')
+
+  return (
+    <Card
+      className="health-card"
+      title={<Space size={8}><MonitorIcon />系统健康</Space>}
+      extra={<Tag color={tagColor}>{overall.label}</Tag>}
+    >
+      <Alert
+        type={overall.status === 'error' ? 'error' : overall.status === 'warning' ? 'warning' : 'info'}
+        showIcon
+        message={overall.summary}
+        description="状态会随控制台轮询刷新；打开此页不会自动请求海航接口。"
+      />
+      <div className="health-grid">
+        {(health.items || []).map((item) => (
+          <div className={`health-item health-item-${item.status}`} key={item.key}>
+            <span className="health-item-dot" aria-hidden="true" />
+            <div className="health-item-body">
+              <div className="health-item-title">
+                <Typography.Text strong>{item.title}</Typography.Text>
+                <Tag color={itemTagColor(item.status)}>{item.label}</Tag>
+              </div>
+              <div className="health-item-detail">{item.detail}</div>
+              <div className="health-item-meta">{item.updated_at ? `最近记录：${formatTs(item.updated_at)}` : '暂无运行记录'}</div>
+            </div>
+            {item.key === 'notify' && onGo && <Button type="link" size="small" onClick={() => onGo('notify')}>去验证</Button>}
+            {item.key === 'query' && onGo && <Button type="link" size="small" onClick={() => onGo('flights')}>去查价</Button>}
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function MonitorSettings({ data, onChanged, msg, onGo }) {
   const cfg = data.config
   const [busy, setBusy] = useState('')
   const [start, setStart] = useState(() => dayjs(cfg.monitor_window?.start || '07:00', 'HH:mm'))
@@ -1173,6 +1236,7 @@ function MonitorSettings({ data, onChanged, msg }) {
 
   return (
     <div>
+      <SystemHealthCard data={data} onGo={onGo} />
       <TicketSetup cfg={cfg} onChanged={onChanged} msg={msg} />
 
       {/* 实时查价（防风控） */}
@@ -3176,7 +3240,7 @@ export default function App() {
             <Notifications data={data} onChanged={refresh} msg={msg} />
           </div>
           <div style={{ display: tab === 'monitor' ? 'block' : 'none' }}>
-            <MonitorSettings data={data} onChanged={refresh} msg={msg} />
+            <MonitorSettings data={data} onChanged={refresh} msg={msg} onGo={setTab} />
           </div>
           <div style={{ display: tab === 'history' ? 'block' : 'none' }}>
             <History data={data} autoRefresh={historyAuto} setAutoRefresh={setHistoryAuto} msg={msg} refresh={refresh} />

@@ -277,6 +277,30 @@ body {
 .stat-card .stat-card-footer { min-height: 8px; }
 .stat-card-hit { border-top: 3px solid var(--color-low-price) !important; }
 .low-hit-panel { border-top: 3px solid var(--color-runway) !important; }
+.coverage-card { border-top: 3px solid var(--color-primary) !important; }
+.coverage-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.coverage-eyebrow { margin-bottom: 6px; color: var(--color-muted); font-size: 12px; font-weight: 650; }
+.coverage-range { display: flex; align-items: baseline; gap: 12px; color: var(--color-ink); font-size: 24px; line-height: 1.2; }
+.coverage-range span { color: var(--color-disabled); font-size: 13px; }
+.coverage-main .muted { margin-top: 8px; }
+.coverage-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.coverage-metrics > div { min-width: 0; }
+.coverage-metrics span, .coverage-metrics strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coverage-metrics span { color: var(--color-muted); font-size: 12px; }
+.coverage-metrics strong { margin-top: 4px; color: var(--color-ink); font-size: 14px; font-weight: 700; }
+.health-card .ant-alert { margin-bottom: 16px; }
+.health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.health-item { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 13px 14px; background: var(--color-raised); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.health-item-dot { width: 8px; height: 8px; flex: 0 0 auto; margin-top: 6px; background: var(--color-disabled); border-radius: 50%; }
+.health-item-success .health-item-dot { background: var(--color-success); }
+.health-item-warning .health-item-dot { background: var(--color-runway); }
+.health-item-error .health-item-dot { background: var(--color-low-price); }
+.health-item-info .health-item-dot { background: var(--color-primary); }
+.health-item-body { min-width: 0; flex: 1; }
+.health-item-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.health-item-detail { margin-top: 6px; color: var(--color-muted); font-size: 12px; line-height: 1.5; }
+.health-item-meta { margin-top: 5px; color: var(--color-disabled); font-size: 11px; }
+.health-item > .ant-btn { flex: 0 0 auto; padding-inline: 4px; }
 
 /* Route and tables */
 .route-line { display: inline-grid; grid-template-columns: auto minmax(24px, 42px) auto; align-items: center; gap: 7px; max-width: 100%; }
@@ -365,6 +389,10 @@ body {
   .radar-meta { flex-wrap: wrap; gap: 8px 14px; }
   .radar-action { width: 100%; }
   .radar-action .ant-btn { width: 100%; }
+  .coverage-main { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .coverage-range { font-size: 20px; }
+  .coverage-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .health-grid { grid-template-columns: 1fr; }
   .stat-ico { width: 40px; height: 40px; }
   .stat-ico svg { width: 19px; height: 19px; }
   .page .ant-card-head { padding: 0 14px; }
