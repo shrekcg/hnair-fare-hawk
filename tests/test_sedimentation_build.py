@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "sedime
 
 from models import Flight
 from build_normalized import (
-    parse_csv_notes, intersect_ranges, is_date_in_ranges, build,
+    parse_csv_notes, intersect_ranges, is_date_in_ranges, subtract_date_ranges, build,
 )
 from query import query, matches_product, matches_date
 
@@ -119,6 +119,44 @@ class TestBuild:
         assert len(recs) == 1
         assert recs[0]["source"] == "hna"
         assert recs[0]["product"] == "666"
+
+    def test_hna_primary_replaces_csv_and_keeps_schedule_variants(self):
+        csv = [_f("sxfroute", "2666", "HU7000", "海口", "广州", dep="19:00", arr="21:00")]
+        hna = {
+            "666m.html": [_f("hna666", "666", "HU7000", "海口", "广州", dep="20:00", arr="22:00",
+                              dates=[["2026-10-25", "2026-12-07"]])],
+            "2666m.html": [_f("hna666", "2666", "HU7000", "海口", "广州", dep="18:00", arr="20:00",
+                               dates=[["2026-09-30", "2026-10-24"]])],
+        }
+        recs = build(csv, hna, source_policy="hna-primary")
+        assert len(recs) == 1
+        row = recs[0]
+        assert row["product"] == "666/2666"
+        assert row["product_conflict"] is False
+        assert row["dep_time"] == "18:00"  # HNA 日期更早，CSV 时刻不再覆盖 HNA
+        assert row["effective_dates"] == [["2026-09-30", "2026-12-07"]]
+        assert len(row["schedule_variants"]) == 2
+
+    def test_date_aware_overlay_only_replaces_overlapping_dates(self):
+        assert subtract_date_ranges(
+            [["2026-09-01", "2026-10-24"]], [["2026-09-30", "2026-12-07"]]
+        ) == [["2026-09-01", "2026-09-29"]]
+        previous = build(
+            [_f("sxfroute", "666/2666", "HU7003", "深圳", "上海", dep="06:55", arr="09:10")],
+            {"666fms.html": [], "2666fms.html": [], "66666.html": []},
+        )
+        hna = {
+            "666m.html": [_f("hna666", "666", "HU7003", "深圳", "上海", dep="06:40", arr="08:50",
+                              dates=[["2026-10-09", "2026-12-07"]])],
+            "2666m.html": [_f("hna666", "2666", "HU7003", "深圳", "上海", dep="06:40", arr="08:50",
+                               dates=[["2026-09-30", "2026-12-07"]])],
+        }
+        rows = build(
+            [], hna, source_policy="date-aware", previous_records=previous,
+        )
+        variants = rows[0]["schedule_variants"]
+        assert any(v["effective_dates"] == [["2026-09-01", "2026-09-29"]] for v in variants)
+        assert any(v["product"] == "2666" and v["effective_dates"] == [["2026-09-30", "2026-12-07"]] for v in variants)
 
 
 class TestQuery:

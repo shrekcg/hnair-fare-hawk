@@ -172,6 +172,20 @@ def record_fares(fares: List[Dict[str, Any]], origin_city: str, dest_city: str, 
     return written
 
 
+def _observation_date_matches(record_: Dict[str, Any], observed_at: str) -> bool:
+    if not observed_at:
+        return True
+    try:
+        observed = date.fromisoformat(observed_at)
+    except ValueError:
+        return True
+    ranges = record_.get("effective_dates") or []
+    if ranges and not any(a <= observed_at <= b for a, b in ranges):
+        return False
+    days = record_.get("days") or []
+    return not days or observed.isoweekday() in days
+
+
 def apply_to_record(record_: Dict[str, Any]) -> Dict[str, Any]:
     """用观测覆盖单条底表记录的可变事实字段（时刻/航站楼）。返回新 dict，不修改入参。"""
     out = dict(record_)
@@ -186,10 +200,11 @@ def apply_to_record(record_: Dict[str, Any]) -> Dict[str, Any]:
     if not obs:
         return out
     out = dict(out)
-    if obs.get("dep_time"):
+    apply_time = _observation_date_matches(out, str(obs.get("observed_at") or ""))
+    if apply_time and obs.get("dep_time"):
         out["dep_time"] = obs["dep_time"]
         out["_obs_time"] = True
-    if obs.get("arr_time"):
+    if apply_time and obs.get("arr_time"):
         out["arr_time"] = obs["arr_time"]
     if obs.get("dep_terminal"):
         out["origin"] = {**o, "terminal": obs["dep_terminal"]}

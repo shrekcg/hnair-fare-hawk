@@ -4,7 +4,7 @@
 1. 读 data/sediment/observations.json（查价时累积的实时观测）；
 2. 对 flights_normalized.json 每条记录，若存在观测键则覆盖 dep_time/arr_time、stop，
    并在 origin/dest 补 terminal 字段；
-3. 覆盖前存档时点快照（data/sediment/snapshots/），追加版本记录。
+3. 覆盖前存档时点快照（data/sediment/snapshots/），按需追加版本记录。
 
 说明：查询层（/api/flights/query）已经实时应用观测，本脚本用于把观测正式落进底表
 文件，使底表本体也渐进更新（供导出/巡检使用）。实时查价、监控和自扫成功后会自动
@@ -29,14 +29,14 @@ VERSIONS = ROOT / "data" / "sediment" / "versions.json"
 SNAPSHOTS = ROOT / "data" / "sediment" / "snapshots"
 
 
-def apply(force: bool = False, quiet: bool = False) -> dict:
+def apply(force: bool = False, quiet: bool = False, record_version: bool = True) -> dict:
     # web_api 与 daemon 可能同时固化，锁住底表/版本/快照的一次完整更新。
     lock_path = NORMALIZED.with_name(NORMALIZED.name + ".lock")
     with portalocker.Lock(str(lock_path), timeout=30):
-        return _apply_locked(quiet=quiet)
+        return _apply_locked(quiet=quiet, record_version=record_version)
 
 
-def _apply_locked(quiet: bool = False) -> dict:
+def _apply_locked(quiet: bool = False, record_version: bool = True) -> dict:
     payload = json.loads(NORMALIZED.read_text(encoding="utf-8"))
     obs_payload = json.loads(OBS_FILE.read_text(encoding="utf-8"))
     obs = obs_payload.get("observations") or {}
@@ -96,15 +96,18 @@ def _apply_locked(quiet: bool = False) -> dict:
     payload["note"] = (payload.get("note") or "") + "；查询观测固化: " + obs_payload.get("updated_at", "")
     NORMALIZED.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
-    # 版本记录
-    vlist = []
-    if VERSIONS.exists():
-        vlist = json.loads(VERSIONS.read_text(encoding="utf-8")).get("versions", [])
     try:
         snap_rel = str(snap.relative_to(ROOT))
     except ValueError:
         # 快照目录可能被外部（如测试）指到 ROOT 之外，此时记录绝对路径
         snap_rel = str(snap)
+    if not record_version:
+        return {"changed": changed, "count": len(payload["records"]), "snapshot": snap_rel}
+
+    # 版本记录
+    vlist = []
+    if VERSIONS.exists():
+        vlist = json.loads(VERSIONS.read_text(encoding="utf-8")).get("versions", [])
     entry = {
         "version": len(vlist) + 1,
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -120,5 +123,6 @@ def _apply_locked(quiet: bool = False) -> dict:
 
 
 if __name__ == "__main__":
-    result = apply()
+    args = set(__import__("sys").argv[1:])
+    result = apply(quiet="--quiet" in args, record_version="--no-version" not in args)
     print("固化结果:", result)

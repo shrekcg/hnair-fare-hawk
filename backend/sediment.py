@@ -7,10 +7,11 @@
   meta() 下发前端日期选择；query() 按档位日期屏蔽返回空）。
 
 设计：
-- 只读，启动后懒加载一次（约 1.6MB），之后常驻内存；
+- 只读，启动后懒加载一次（当前约 3.2MB），之后常驻内存；
 - 查询维度：出发/到达城市、产品档位（666/2666）、日期（班期 + 有效日期区间）、航班号；
 - 判断规则：product 必须按 "/" 切分后判成员（"666" in "2666" 是坑）；日期需落在
-  effective_dates 任一段且 days 含当天星期（周一=1 … 周日=7，isoweekday）；
+  effective_dates 任一段且 days 含当天星期（周一=1 … 周日=7，isoweekday）；带
+  schedule_variants 时按档位/日期选择具体时刻版本；
 - 档位×日期：666 屏蔽春运/五一/暑运/十一，2666 仅屏蔽春运/暑运（见 tier_block_rules.json）。
   指定档位 + 日期/区间落在屏蔽区间内时 query() 直接返回空（业务上该档该日不可兑）。
 """
@@ -154,20 +155,48 @@ def matches_product(record: Dict[str, Any], product: str | None) -> bool:
     return str(product) in str(record.get("product", "")).split("/")
 
 
-def matches_date(record: Dict[str, Any], date_str: str) -> bool:
-    """日期过滤：落在 effective_dates 任一段，且当天班期 days 含该日星期（1=周一）。"""
+def _schedule_variants(record: Dict[str, Any]) -> List[Dict[str, Any]]:
+    variants = record.get("schedule_variants")
+    if isinstance(variants, list) and variants:
+        return [v for v in variants if isinstance(v, dict)]
+    return [{
+        "product": record.get("product", ""),
+        "dep_time": record.get("dep_time", ""),
+        "arr_time": record.get("arr_time", ""),
+        "days": record.get("days") or [],
+        "effective_dates": record.get("effective_dates") or [],
+    }]
+
+
+def _variant_matches_product(variant: Dict[str, Any], product: str | None) -> bool:
+    if not product or product == "all":
+        return True
+    return str(product) in str(variant.get("product", "")).split("/")
+
+
+def _variant_matches_date(variant: Dict[str, Any], date_str: str) -> bool:
     if not date_str:
         return True
     try:
         wd = day_to_weekday(date.fromisoformat(date_str))
     except ValueError:
         return False
-    in_range = any(a <= date_str <= b for a, b in (record.get("effective_dates") or []))
-    in_days = wd in (record.get("days") or [])
+    in_range = any(a <= date_str <= b for a, b in (variant.get("effective_dates") or []))
+    in_days = wd in (variant.get("days") or [])
     return in_range and in_days
 
 
-def matches_date_in_range(record: Dict[str, Any], date_start: str = "", date_end: str = "") -> bool:
+def matches_date(record: Dict[str, Any], date_str: str, product: str | None = None) -> bool:
+    """日期过滤；有 schedule_variants 时按档位匹配具体时刻版本。"""
+    return any(
+        _variant_matches_product(v, product) and _variant_matches_date(v, date_str)
+        for v in _schedule_variants(record)
+    )
+
+
+def _variant_matches_date_in_range(
+    variant: Dict[str, Any], date_start: str = "", date_end: str = ""
+) -> bool:
     """日期区间过滤：区间与 effective_dates 任一段有交集，且交集内至少存在一个班期日。
 
     用于「可飞日期选择区间」：只要区间内有任意一天可飞即命中（不要求每天都可飞）。
@@ -181,10 +210,10 @@ def matches_date_in_range(record: Dict[str, Any], date_start: str = "", date_end
         return False
     if d0 and d1 and d0 > d1:
         return False
-    days = set(record.get("days") or [])
+    days = set(variant.get("days") or [])
     if not days:
         return False
-    for a, b in (record.get("effective_dates") or []):
+    for a, b in (variant.get("effective_dates") or []):
         try:
             seg_start = date.fromisoformat(a)
             seg_end = date.fromisoformat(b)
@@ -204,6 +233,59 @@ def matches_date_in_range(record: Dict[str, Any], date_start: str = "", date_end
                 return True
             cur += timedelta(days=1)
     return False
+
+
+def matches_date_in_range(
+    record: Dict[str, Any], date_start: str = "", date_end: str = "", product: str | None = None
+) -> bool:
+    return any(
+        _variant_matches_product(v, product)
+        and _variant_matches_date_in_range(v, date_start, date_end)
+        for v in _schedule_variants(record)
+    )
+
+
+def _expand_schedule_variants(
+    record: Dict[str, Any], product: str | None, date_str: str, date_start: str, date_end: str
+) -> List[Dict[str, Any]]:
+    """把命中的多时刻版本展开为多行；无日期查询保持一航班一行。"""
+    if not (date_str or date_start or date_end):
+        return [record]
+    variants = []
+    for variant in _schedule_variants(record):
+        if not _variant_matches_product(variant, product):
+            continue
+        if date_str and not _variant_matches_date(variant, date_str):
+            continue
+        if (date_start or date_end) and not _variant_matches_date_in_range(variant, date_start, date_end):
+            continue
+        variants.append(variant)
+    if not variants:
+        return []
+
+    # 同一航班在两个档位的时刻相同则只返回一行，日期取两档并集。
+    grouped: Dict[tuple, Dict[str, Any]] = {}
+    for variant in variants:
+        key = (
+            variant.get("dep_time", ""),
+            variant.get("arr_time", ""),
+            tuple(variant.get("days") or []),
+        )
+        row = grouped.get(key)
+        if row is None:
+            row = dict(record)
+            row["dep_time"] = variant.get("dep_time", "")
+            row["arr_time"] = variant.get("arr_time", "")
+            row["days"] = list(variant.get("days") or [])
+            row["effective_dates"] = [list(r) for r in (variant.get("effective_dates") or [])]
+            grouped[key] = row
+        else:
+            ranges = row.get("effective_dates") or []
+            for current in variant.get("effective_dates") or []:
+                if current not in ranges:
+                    ranges.append(list(current))
+            row["effective_dates"] = sorted(ranges)
+    return list(grouped.values())
 
 
 def _airport_matches(airport: Dict[str, Any], target: str) -> bool:
@@ -265,16 +347,19 @@ def query(
         if not matches_product(rec, product):
             continue
         if date_str:
-            if not matches_date(rec, date_str):
+            if not matches_date(rec, date_str, product):
                 continue
         elif date_start or date_end:
-            if not matches_date_in_range(rec, date_start, date_end):
+            if not matches_date_in_range(rec, date_start, date_end, product):
                 continue
         if flight_no:
             fn = str(rec.get("flight_no", "")).upper()
             if str(flight_no).upper() not in fn:
                 continue
-        out.append(rec)
+        for row in _expand_schedule_variants(rec, product, date_str, date_start, date_end):
+            out.append(row)
+            if limit and len(out) >= limit:
+                break
         if limit and len(out) >= limit:
             break
     return out

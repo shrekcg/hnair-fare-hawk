@@ -115,6 +115,12 @@ class TestLoadHna666:
         flights = load_html(p)
         assert flights[0].product == "2666"
 
+    def test_new_product_filename(self, tmp_path):
+        p = tmp_path / "666m.html"
+        p.write_text(self.HTML, encoding="utf-8")
+        flights = load_html(p)
+        assert flights[0].product == "666"
+
     def test_no_json_raises(self, tmp_path):
         p = tmp_path / "666fms.html"
         p.write_text("<html></html>", encoding="utf-8")

@@ -2,23 +2,21 @@
 
 用法：
     .venv/bin/python scripts/sedimentation/update.py             # 拉取上游，有更新则重跑全流程
+    .venv/bin/python scripts/sedimentation/update.py --hna-only  # 只更新 HNA666（推荐）
     .venv/bin/python scripts/sedimentation/update.py --dry-run   # 只拉取并报告是否有更新，不写任何产物
     .venv/bin/python scripts/sedimentation/update.py --force     # 即使上游无更新也强制重建（基线重跑用）
 
 流程：
-  1. git pull 两个上游仓库（sxfroute / HNA666-flight-map，均在 参考资料/ 下，各自带 .git）
+  1. git pull HNA666-flight-map（默认同时更新 sxfroute 作为机场/IATA 补全源）
   2. 重建前把旧底表存档为 data/sediment/snapshots/flights_normalized_<ts>.json（gitignore，可回滚）
-  3. compare.py 重跑两源对比校验（更新 data/sediment/reports/latest_compare.json 基线）
-  4. review.py export → 对仍无裁决的冲突按「以官网为准」规则自动填 decision → apply 写入 review_decisions.json
-  5. build_normalized.py 重建底表（裁决生效、冲突清零）
-  6. 版本记录追加 data/sediment/versions.json（上游 commit、条数、冲突数、快照路径）
-  7. 提示跑全量 pytest 回归
+  3. compare.py 重跑两源审计（更新 data/sediment/reports/latest_compare.json）
+  4. build_normalized.py 按日期覆盖重建底表，保留未被新 HNA666 覆盖的历史日期和多时刻 schedule_variants
+  5. 重新套用 observations.json 中已确认的航站楼/经停/时刻/税费，但不重复追加版本记录
+  6. 版本记录追加 data/sediment/versions.json（上游 commit、条数、来源策略、快照路径）
 
-自动裁决规则（与首跑 44 条裁决一致的约定；如不同意，可在 conflicts.csv 手工改 decision 后
-  执行 review.py apply + build_normalized.py 重跑纠正）：
-  - 官网(hna_products)含 666                → both（官网硬证据）
-  - CSV 含 666 但 csv/hna 日期区间无交集     → both（官网快照未覆盖 CSV 有效期，宁多勿漏）
-  - 其余（官网覆盖相同日期区间且仅 2666）   → 2666
+ HNA666 为权威的可兑档位、班期、时刻和日期源；新数据只覆盖与旧底表有日期交集的部分，
+ 未覆盖日期继续保留。CSV 仅用于机场全名/IATA 和差异审计。旧 review_decisions.json 保留作历史记录，
+ 不参与 date-aware HNA overlay 重建。
 """
 from __future__ import annotations
 
@@ -164,10 +162,12 @@ def main() -> int:
     argv = sys.argv[1:]
     dry_run = "--dry-run" in argv
     force = "--force" in argv
+    hna_only = "--hna-only" in argv
 
     commits: dict[str, str] = {}
     changed = False
-    for name, repo, desc in REPOS:
+    selected_repos = [REPOS[1]] if hna_only else REPOS
+    for name, repo, desc in selected_repos:
         if not repo.exists():
             print(f"[{name}] 跳过：目录不存在 {repo}")
             continue
@@ -177,52 +177,50 @@ def main() -> int:
         print(f"[{name}]（{desc}）{'有更新' if c else '无更新'} -> {commits[name]}")
 
     if not changed and not force:
-        print("\n两个上游均无更新，跳过重建（底表已是最新）。可用 --force 强制重建基线。")
+        print("\n选定上游无更新，跳过重建（底表已是最新）。可用 --force 强制重建基线。")
         return 0
     if dry_run:
-        print("\n[dry-run] 检测到更新/强制，将执行：快照 → compare → 自动裁决 → build → 版本记录。")
+        print("\n[dry-run] 检测到更新/强制，将执行：快照 → compare → 按日期覆盖重建 → 观测回填 → 版本记录。")
         return 0
 
-    print("\n>>> 1/5 存档旧底表快照")
+    print("\n>>> 1/6 存档旧底表快照")
     snap = snapshot_old()
     print("旧底表快照:", snap.relative_to(ROOT) if snap else "（无旧底表）")
 
-    print("\n>>> 2/5 重跑两源对比校验")
+    print("\n>>> 2/6 重跑两源对比校验")
     run_script("compare.py")
 
-    print("\n>>> 3/5 导出并自动裁决未决冲突")
-    run_script("review.py", "export")
-    decided = auto_decide_conflicts()
-    print("自动裁决新增:", decided if decided else "（无新增冲突）")
-    if decided:
-        run_script("review.py", "apply")
-    else:
-        print("无未决冲突，跳过 apply（裁决已全部生效）")
+    print("\n>>> 3/6 按日期覆盖重建底表")
+    build_args = ["--previous", str(snap)] if snap else []
+    run_script("build_normalized.py", *build_args)
 
-    print("\n>>> 4/5 重建底表")
-    run_script("build_normalized.py")
+    print("\n>>> 4/6 回填已有稳定观测")
+    run_script("apply_observations.py", "--quiet", "--no-version")
+
     payload = json.loads(NORMALIZED.read_text(encoding="utf-8"))
     records = payload["records"]
     prod = dict(Counter(r["product"] for r in records))
     src = dict(Counter(r["source"] for r in records))
     conflicts = sum(1 for r in records if r.get("product_conflict"))
 
-    print("\n>>> 5/5 版本记录")
+    print("\n>>> 5/6 版本记录")
     entry = {
         "version": next_version(),
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "upstream_commits": commits,
         "changed": changed,
         "force": force,
+        "hna_only": hna_only,
+        "source_policy": "date-aware-hna-overlay",
         "count": payload["count"],
         "product_dist": prod,
         "source_dist": src,
         "product_conflict": conflicts,
-        "new_decisions": decided,
         "snapshot": str(snap.relative_to(ROOT)) if snap else None,
     }
     append_version(entry)
     print("已追加版本记录:", VERSIONS.name, "v" + str(entry["version"]))
+    print("\n>>> 6/6 完成")
     print("\n建议回归：.venv/bin/python -m pytest tests -q")
     return 0
 

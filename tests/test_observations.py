@@ -117,6 +117,17 @@ def test_apply_to_record(tmp_path, monkeypatch):
     out2 = obs.apply_to_record(rec2)
     assert out2["dep_time"] == "07:00"
     assert "_obs_time" not in out2
+    # 有分批 schedule_variants 时，历史观测不能覆盖新日期的时刻。
+    new_date = {**rec, "dep_time": "06:40", "arr_time": "08:50",
+                "days": [1, 2, 3, 4, 5, 6, 7],
+                "effective_dates": [["2026-10-09", "2026-12-07"]],
+                "schedule_variants": [{"product": "666", "dep_time": "06:40",
+                                        "arr_time": "08:50", "days": [1, 2, 3, 4, 5, 6, 7],
+                                        "effective_dates": [["2026-10-09", "2026-12-07"]]}]}
+    assert obs.apply_to_record(new_date)["dep_time"] == "06:40"
+    old_date = {**rec, "effective_dates": [["2026-09-01", "2026-09-29"]],
+                "days": [1, 2, 3, 4, 5, 6, 7]}
+    assert obs.apply_to_record(old_date)["dep_time"] == "07:40"
 
 
 def test_apply_script_fuses_into_normalized(tmp_path, monkeypatch):

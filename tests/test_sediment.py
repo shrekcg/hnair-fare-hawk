@@ -55,6 +55,26 @@ def test_matches_date_range_and_days():
     assert sediment.matches_date(rec, "not-a-date") is False
 
 
+def test_schedule_variants_are_product_and_date_aware(monkeypatch):
+    rec = {
+        "flight_no": "HU7000",
+        "origin": {"city": "海口", "iata": "HAK"},
+        "dest": {"city": "广州", "iata": "CAN"},
+        "product": "666/2666",
+        "schedule_variants": [
+            {"product": "666", "dep_time": "20:00", "arr_time": "22:00", "days": [4],
+             "effective_dates": [["2026-10-25", "2026-12-07"]]},
+            {"product": "2666", "dep_time": "18:00", "arr_time": "20:00", "days": [4],
+             "effective_dates": [["2026-09-30", "2026-10-24"]]},
+        ],
+    }
+    assert sediment.matches_date(rec, "2026-10-22", "2666") is True
+    assert sediment.matches_date(rec, "2026-10-22", "666") is False
+    monkeypatch.setattr(sediment, "load_records", lambda: [rec])
+    rows = sediment.query(from_city="海口", to_city="广州", product="2666", date_str="2026-10-22")
+    assert [(r["dep_time"], r["arr_time"]) for r in rows] == [("18:00", "20:00")]
+
+
 def test_tier_block_rules_loaded(loaded):
     """档位×日期屏蔽规则文件加载：存在、档位齐全、十一屏蔽区间与 sxfroute 一致。"""
     rules = sediment.tier_block_rules()
@@ -97,17 +117,16 @@ def test_query_acceptance_anchor_haikou_666():
     """验收锚点：海口相关（出发或到达）+ 666 + 2026-10-10（周六，国庆屏蔽区间外）。
 
     2026-10-03 原锚点落在 666 档十一屏蔽区间（09-30~10-09）内，按真实规则该档该日不可兑，
-    故锚点移到屏蔽区间外的周六 2026-10-10。当前底表（v1）约 102 条。"""
+    故锚点移到屏蔽区间外的周六 2026-10-10。HNA666 批次更新后只校验结果非空，不绑定旧航季条数。"""
     rows = sediment.query(city="海口", product="666", date_str="2026-10-10", direction="both")
-    assert len(rows) >= 100
-    assert len(rows) <= 120
+    assert rows
     # 每条都与海口相关
     for r in rows:
         assert r["origin"]["city"] == "海口" or r["dest"]["city"] == "海口"
     # 每条都匹配 666 档位 + 日期
     for r in rows:
         assert "666" in r["product"].split("/")
-        assert sediment.matches_date(r, "2026-10-10")
+        assert sediment.matches_date(r, "2026-10-10", "666")
     # 校验 2026-10-10 确实是周六
     import datetime
     assert datetime.date(2026, 10, 10).isoweekday() == 6
@@ -218,11 +237,12 @@ def test_matches_date_in_range():
 def test_query_date_range():
     """query 支持 date_start/date_end 区间（任意一天可飞即命中）。"""
     single = sediment.query(from_city="深圳", to_city="杭州", date_str="2026-10-15")
-    ranged = sediment.query(from_city="深圳", to_city="杭州", date_start="2026-09-05", date_end="2026-09-12")
+    ranged = sediment.query(from_city="深圳", to_city="杭州", date_start="2026-10-10", date_end="2026-10-16")
     assert single and ranged
     for r in ranged:
         assert any(
-            a <= d <= b for a, b in (r.get("effective_dates") or []) for d in ("2026-09-05", "2026-09-12")
+            a <= "2026-10-16" and "2026-10-10" <= b
+            for a, b in (r.get("effective_dates") or [])
         )
 
 

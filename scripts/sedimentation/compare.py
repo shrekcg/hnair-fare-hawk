@@ -19,12 +19,16 @@ from pathlib import Path
 
 from models import Flight, canonical_key
 from load_sxfroute import load_csv
-from load_hna666 import load_html, DEFAULT_DIR as HNA666_DIR
+from load_hna666 import (
+    DEFAULT_DIR as HNA666_DIR,
+    load_hna_bundle,
+    product_records,
+)
 
 REPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "sediment" / "reports"
 
 CSV_DEFAULT = Path(__file__).resolve().parents[2] / "参考资料" / "sxfroute" / "data" / "airport.csv"
-HNA666_FILES = ["666fms.html", "2666fms.html", "66666.html"]
+HNA666_FILES = ["666m.html", "2666m.html", "66666.html"]
 
 
 def product_set(product: str) -> set[str]:
@@ -62,8 +66,8 @@ def flight_fingerprints(flights: list[Flight]) -> set[str]:
 
 def compare(csv_flights: list[Flight], hna_files: dict[str, list[Flight]]) -> dict:
     csv_group = group_by_key(csv_flights)
-    hna_666 = group_by_key(hna_files.get("666fms.html", []))
-    hna_2666 = group_by_key(hna_files.get("2666fms.html", []))
+    hna_666 = group_by_key(product_records(hna_files, "666"))
+    hna_2666 = group_by_key(product_records(hna_files, "2666"))
     hna_all = group_by_key(hna_files.get("66666.html", []))
 
     # 存在性：CSV vs HNA666 可兑档位（666fms ∪ 2666fms）
@@ -178,7 +182,7 @@ def print_summary(rep: dict) -> None:
     print("两源对比摘要")
     print("=" * 60)
     print(f"CSV 总键     : {kc['csv_total']}")
-    print(f"HNA666 可兑键: {kc['hna_tier_total']}（666fms ∪ 2666fms）")
+    print(f"HNA666 可兑键: {kc['hna_tier_total']}（666m ∪ 2666m）")
     print(f"HNA666 全量键: {kc['hna_all_total']}（66666.html）")
     print(f"共同键       : {kc['common_keys']}")
     print(f"仅 CSV 有    : {len(kc['keys_only_csv'])}")
@@ -213,7 +217,7 @@ def main() -> int:
     csv_path = sys.argv[1] if len(sys.argv) > 1 else str(CSV_DEFAULT)
     hna_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else HNA666_DIR
     csv_flights = load_csv(csv_path)
-    hna_files = {name: load_html(hna_dir / name) for name in HNA666_FILES}
+    hna_files = load_hna_bundle(hna_dir)
     rep = compare(csv_flights, hna_files)
     print_summary(rep)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)

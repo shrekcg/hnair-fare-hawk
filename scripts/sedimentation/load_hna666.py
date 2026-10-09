@@ -12,7 +12,8 @@ HTML 中数据为 `const flights=[...]`；每条记录示例：
   "is_morning": false, "is_early_departure": false, "is_late_arrival": true, "time_category": "evening"
 }
 
-产品归属由文件名决定：666fms.html → product="666"，2666fms.html → product="2666"，
+产品归属由文件名决定：666m.html（旧名 666fms.html）→ product="666"，
+2666m.html（旧名 2666fms.html）→ product="2666"，
 66666.html → product="666/2666"（全量计划，不表示可兑档位，仅作全量底册）。
 多航段记录（ticketable_segments 含多段）拆成多条 Flight，一条航段一条。
 """
@@ -28,13 +29,46 @@ FLIGHTS_RE = re.compile(r"const\s+flights\s*=\s*(\[.*?\]);", re.S)
 
 # 文件名 → 产品标记
 PRODUCT_BY_NAME = {
+    "666m.html": "666",
+    "2666m.html": "2666",
     "666fms.html": "666",
     "2666fms.html": "2666",
     "66666.html": "666/2666",
 }
 
+# 新版仓库使用 m 命名，旧版 fms 命名保留为回退，避免历史快照和测试失效。
+PRODUCT_FILE_CANDIDATES = {
+    "666": ("666m.html", "666fms.html"),
+    "2666": ("2666m.html", "2666fms.html"),
+}
+ALL_FILE_NAME = "66666.html"
+
 # 默认数据目录：本文件在 scripts/sedimentation/，参考资料在其上级上级
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "参考资料" / "HNA666-flight-map"
+
+
+def load_hna_bundle(directory: str | Path = DEFAULT_DIR) -> dict[str, list[Flight]]:
+    """加载当前 HNA666 档位页；新版 m 文件优先，旧版 fms 文件回退。"""
+    directory = Path(directory)
+    out: dict[str, list[Flight]] = {}
+    for product, candidates in PRODUCT_FILE_CANDIDATES.items():
+        for name in candidates:
+            path = directory / name
+            if path.exists():
+                out[name] = load_html(path, product=product)
+                break
+    all_path = directory / ALL_FILE_NAME
+    if all_path.exists():
+        out[ALL_FILE_NAME] = load_html(all_path, product="666/2666")
+    return out
+
+
+def product_records(bundle: dict[str, list[Flight]], product: str) -> list[Flight]:
+    """从新旧文件名兼容的 bundle 中取某档位记录。"""
+    for name in PRODUCT_FILE_CANDIDATES.get(product, ()):
+        if name in bundle:
+            return bundle[name]
+    return []
 
 
 def _norm_date(s: str) -> str:
@@ -119,8 +153,7 @@ def load_html(path: str | Path, product: str | None = None) -> list[Flight]:
 if __name__ == "__main__":
     from collections import Counter
     total = Counter()
-    for name in PRODUCT_BY_NAME:
-        flights = load_html(DEFAULT_DIR / name)
+    for name, flights in load_hna_bundle().items():
         total[name] = len(flights)
         print(f"{name}: {len(flights)} 条，样例 {flights[0].as_dict()}")
     print("total:", dict(total))

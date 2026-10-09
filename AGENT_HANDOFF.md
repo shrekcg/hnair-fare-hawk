@@ -6,20 +6,20 @@
 
 ---
 
-## 1. 项目快照（2026-09-06，第 13 轮迭代进行中）
+## 1. 项目快照（2026-10-09，第 14 轮迭代完成）
 
 - **是什么**：海航随心飞（666/2666 会员专享价）机票低价监控 + 航线查询控制台。监控任务命中低价（≤199 元）自动推微信/飞书等渠道通知；航线查询基于底表静态数据 + 官方实时查价（原价/优惠价/税费/经停/余票）。
 - **路径**：`/Users/Wcg/Desktop/Project_local/海航监控`（用户桌面，会持续迭代）
 - **技术栈**：前端 React + Vite + Ant Design 5（`web/`，lucide-react 图标）；后端为纯标准库 HTTP API `web_api.py`（托管静态文件 + 业务路由），监控循环 `daemon.py`；Python venv `.venv/bin/python`（3.14）
 - **端口**：8501，仅绑定 127.0.0.1
 - **服务进程（以 `pgrep -fl "daemon.py|web_api.py|sync_from_price_api|progress_reporter"` 为准，pid 文件常过期；⚠️ 实测杀掉进程后系统会自动拉起，无需手动 nohup）**：
-  - web_api：bash 5526 + Python 5664（2026-09-06 15:00 自动重启，已加载第 12 轮代码）
-  - daemon：bash 5524 + Python 5662（同上，监控 2 条任务）
+  - 本轮验收：web_api 与 daemon 均已由 Python 进程运行，web_api 监听 `127.0.0.1:8501` 并已加载 date-aware HNA overlay 底表；自扫 / watchdog 本轮未在 `pgrep` 中发现，需以后续运行时检查为准。
   - 自扫 `sync_from_price_api.py`：**已跑完退出**（1298 任务：done 1234 / failed 64，进度文件 updated 2026-09-06 11:01，输出 `/tmp/autoscan.log`）；failed 清单在 `data/sediment/autoscan_failed_routes.json`（不入库）
-  - 进度汇报 watchdog：bash 87814 + Python 87896（`progress_reporter.py --interval 60`，last_node=9 接近完成）
-- **git HEAD**：第 13 轮后续提交，具体以 `git log --oneline -5` 为准；本轮在第 12 轮基础上补齐查询结果对底表稳定事实的展示回退。
-- **验证基线**：pytest 181 passed（约 17s）；`pnpm build` OK，当前产物 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`（dist 不入库，构建产物覆盖即生效，前端改动**无需重启 web_api**）
-- **基础事实固化**：实时查价、daemon 监控和自扫成功后自动把匹配底表航班的起降时刻、出发/到达航站楼、经停类型与明细固化到底表；价格、会员档位、舱位和余票仍只留在观测快照。已有观测回填已更新 1424 条底表记录，快照位于被忽略的 `data/sediment/snapshots/`。
+  - 进度汇报 watchdog：当前未运行（自扫已结束；如需重新监控以实时 `pgrep` 结果为准）。
+- **git HEAD**：第 14 轮底表同步提交，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `ecd5444`（v0930，数据页标题 v0929）。
+- **验证基线**：pytest 185 passed（约 18s）；前端本轮未改，沿用既有 `pnpm build` 产物 `web/dist/assets/index-DIj74-ul.js` / `index-BGCU1E9S.css`（dist 不入库）。
+- **底表同步口径**：`666m.html` / `2666m.html` 是新日期的产品档位、班期、时刻和有效日期权威源；只覆盖同一业务键的日期交集，未覆盖旧日期保留；CSV 只补机场/IATA和审计，历史底表中的 CSV-only 记录作为回退保留；同一业务键多时刻保留在 `schedule_variants`，单日/区间查询按档位和日期展开。
+- **当前底表**：`flights_normalized.json` 2502 条，来源 `both=1470` / `hna=982` / `csv=50`，`product_conflict=0`；本轮重建后继续回填已有稳定观测，快照位于被忽略的 `data/sediment/snapshots/`。
 - **开源化状态（已完成）**：README 已改为开源版并统一仓库名 `hnair-fare-hawk`；MIT LICENSE + assets/readme/ 截图已入库；`config.example.json` 已补全为完整模板。**GitHub 已建仓并推送**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。源码无硬编码凭证。
 
 ---
@@ -38,8 +38,8 @@
 | `backend/sediment.py` | 底表只读查询（懒加载缓存）：`query()`/`options()`/`meta()`/档位×日期规则 `tier_block_rules()` 等 |
 | `backend/city_codes.py` / `observations.py` / `third_party.py` / `channels.py` / `feishu_ws.py` | 城市码、实时观测覆盖、第三方校正、多渠道通知、飞书长连接 |
 | `scripts/sedimentation/` | 底表构建/更新管线：`build_normalized.py`、`load_hna666.py`、`compare.py`、`update.py`、`sync_from_price_api.py`（免费自扫并自动固化）、`apply_observations.py`、`sync_third_party.py` |
-| `data/sediment/` | `flights_normalized.json`(1733 条)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
-| `tests/` | pytest 181 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
+| `data/sediment/` | `flights_normalized.json`(2502 条，含 `schedule_variants`)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
+| `tests/` | pytest 185 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
 | `docs/` | `notify_channels_guide.md`（渠道配置）、`plus-remain-seat-feasibility.md`、`消息通知渠道调研.md` |
 
 ---
@@ -98,7 +98,7 @@ lsof -nP -i :8501   # 端口占用/连接状况
 
 ### 6.1 Git 纪律
 1. **每批功能一个提交**，延续现有风格：`feat: 第 N 轮迭代 — …` / `docs: …` / `data: …` / `fix: …`，中文描述、可读。
-2. 提交信息末尾附验证结果（`验证：pytest 181 passed、pnpm build OK（产物名）`）。
+2. 提交信息末尾附验证结果（本轮按实际结果填写；前端未改时说明沿用既有 pnpm build 产物）。
 3. 工作区保持干净：不留未提交脏文件过夜；运行数据/凭证绝不 `git add`。
 4. 复杂混合改动一次收尾（历史教训：App.jsx 大 hunk 交织导致长期无法提交，最终 `6443b50` 一次性收尾）。
 5. 只提交本批相关文件；`git status` 先自查再提交。
@@ -147,7 +147,8 @@ lsof -nP -i :8501   # 端口占用/连接状况
   - **待用户拍板**：是否处理 failed 64 条（多为 BAR→HAK 等偏门航线，可能是航线不存在或接口偶发失败），可重跑自扫脚本只补 failed，或接受现状。57 条疑似失效航线的分析见根目录 `疑似失效航线.md`（未入库，用户放置）。
 - **优惠价结论（B4，已确认非 bug）**：PLUS 档只有部分航班有会员专享价（如 HAK→PEK normal 3-4 航班、plus 仅 1-2 航班），接口数据如此；「优惠价」列为空属正常。
 - **实时查价防风控**：`price_query.min_interval` 当前 30s，连续点击会提示「过于频繁」（前端频控锁 + 后端 429 双保险），属预期行为。
-- **基础事实自动固化（第 13 轮）**：web_api、daemon、自扫成功后调用 `scripts/sedimentation/apply_observations.py`；只更新已有底表航班的 dep/arr time、origin/dest terminal、stop，未知航班不自动新增，价格/tiers/cabins/seats 不入底表。已有观测回填 1424 条，缺口已复核为 0。
+  - **基础事实自动固化（第 13 轮）**：web_api、daemon、自扫成功后调用 `scripts/sedimentation/apply_observations.py`；只更新已有底表航班的 dep/arr time、origin/dest terminal、stop，未知航班不自动新增，价格/tiers/cabins/seats 不入底表。
+  - **HNA666 底表同步（第 14 轮）**：`update.py --hna-only` 拉取 `HNA666-flight-map` 后按日期覆盖重建；新 HNA 日期覆盖旧日期交集，未覆盖历史日期保留，`schedule_variants` 解决同航班分批日期对应不同起降时刻的问题；重建后用 `apply_observations.py --no-version` 回填稳定观测，再追加一次同步版本记录。
 - **未入库文档（用户放置/上一轮产出，未 git add）**：`交接恢复稿_2026-09-05.md`（一次性恢复稿，内容已过期，以 AGENT_HANDOFF 为准）、`疑似失效航线.md`（自扫疑似失效航线分析）。需要入库或删除由用户决定。
 - **待用户拍板（GitHub）**：已建仓并推送（origin=shrekcg/hnair-fare-hawk），本地与远端同步；后续迭代记得 `git push`。
 

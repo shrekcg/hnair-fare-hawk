@@ -12,19 +12,24 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from models import Flight, canonical_key
 from load_sxfroute import load_csv
-from load_hna666 import load_html, DEFAULT_DIR as HNA666_DIR
+from load_hna666 import (
+    DEFAULT_DIR as HNA666_DIR,
+    load_hna_bundle,
+    product_records,
+)
 from city_align import AirportIndex
 from review import load_decisions, DECISIONS
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "data" / "sediment"
 CSV_DEFAULT = Path(__file__).resolve().parents[2] / "参考资料" / "sxfroute" / "data" / "airport.csv"
-HNA666_FILES = ["666fms.html", "2666fms.html", "66666.html"]
+HNA666_FILES = ["666m.html", "2666m.html", "66666.html"]
 
 # ---------- CSV 备注解析（"仅9.9" / "9.28始" / "10.8止" / "9.28~10.9" / "仅9.2 9.3"） ----------
 
@@ -127,8 +132,316 @@ def product_label(products: set[str]) -> str:
 DECISION_PRODUCT = {"666": "666", "2666": "2666", "both": "666/2666"}
 
 
+def merge_date_ranges(ranges: list[list[str]]) -> list[list[str]]:
+    """合并重叠或相邻的 ISO 日期区间，保留 HNA 分批发布的完整窗口。"""
+    cleaned = sorted({(str(r[0]), str(r[1])) for r in ranges if len(r) >= 2})
+    merged: list[list[str]] = []
+    for start, end in cleaned:
+        if not merged:
+            merged.append([start, end])
+            continue
+        prev_end = merged[-1][1]
+        try:
+            adjacent = date.fromisoformat(start) <= date.fromisoformat(prev_end) + timedelta(days=1)
+        except ValueError:
+            adjacent = start <= prev_end
+        if adjacent:
+            merged[-1][1] = max(prev_end, end)
+        else:
+            merged.append([start, end])
+    return merged
+
+
+def _csv_effective_dates(csv_recs: list[Flight]) -> list[list[str]]:
+    base = [list(r) for fl in csv_recs for r in fl.date_ranges]
+    if not base:
+        return []
+    patches = []
+    for fl in csv_recs:
+        if fl.notes:
+            parsed = parse_csv_notes(fl.notes)
+            if parsed:
+                patches.extend(parsed)
+    return intersect_ranges(base, patches) if patches else base
+
+
+def _schedule_variants(hna_by_product: dict[str, list[Flight]]) -> list[dict]:
+    """按档位保留同一航班的多时刻/多日期版本，避免底表合并时丢失分批数据。"""
+    grouped: dict[tuple, list[list[str]]] = {}
+    for product, flights in hna_by_product.items():
+        for fl in flights:
+            key = (product, fl.dep_time or "", fl.arr_time or "", tuple(fl.days))
+            grouped.setdefault(key, []).extend(fl.date_ranges)
+    variants = []
+    for (product, dep, arr, days), ranges in grouped.items():
+        variants.append({
+            "product": product,
+            "dep_time": dep,
+            "arr_time": arr,
+            "days": list(days),
+            "effective_dates": merge_date_ranges(ranges),
+        })
+    return sorted(
+        variants,
+        key=lambda v: (
+            (v["effective_dates"] or [["9999-12-31", "9999-12-31"]])[0][0],
+            0 if v["product"] == "666" else 1,
+            v["dep_time"] or "99:99",
+            v["arr_time"] or "99:99",
+        ),
+    )
+
+
+def _record_key(record: dict) -> tuple[str, str, str]:
+    return (
+        str(record.get("flight_no", "")),
+        str((record.get("origin") or {}).get("city", "")),
+        str((record.get("dest") or {}).get("city", "")),
+    )
+
+
+def _record_variants(record: dict) -> list[dict]:
+    variants = record.get("schedule_variants")
+    if isinstance(variants, list) and variants:
+        return [dict(v) for v in variants if isinstance(v, dict)]
+    return [{
+        "product": record.get("product", ""),
+        "dep_time": record.get("dep_time", "") or "",
+        "arr_time": record.get("arr_time", "") or "",
+        "days": list(record.get("days") or []),
+        "effective_dates": [list(r) for r in (record.get("effective_dates") or [])],
+    }]
+
+
+def subtract_date_ranges(base: list[list[str]], cuts: list[list[str]]) -> list[list[str]]:
+    """从旧日期中扣除新数据覆盖的日期，保留未冲突的历史窗口。"""
+    cut_ranges = merge_date_ranges(cuts)
+    result: list[list[str]] = []
+    for start, end in merge_date_ranges(base):
+        fragments = [[start, end]]
+        for cut_start, cut_end in cut_ranges:
+            next_fragments = []
+            for frag_start, frag_end in fragments:
+                if cut_end < frag_start or cut_start > frag_end:
+                    next_fragments.append([frag_start, frag_end])
+                    continue
+                if frag_start < cut_start:
+                    try:
+                        left_end = (date.fromisoformat(cut_start) - timedelta(days=1)).isoformat()
+                    except ValueError:
+                        left_end = cut_start
+                    if frag_start <= left_end:
+                        next_fragments.append([frag_start, left_end])
+                if frag_end > cut_end:
+                    try:
+                        right_start = (date.fromisoformat(cut_end) + timedelta(days=1)).isoformat()
+                    except ValueError:
+                        right_start = cut_end
+                    if right_start <= frag_end:
+                        next_fragments.append([right_start, frag_end])
+            fragments = next_fragments
+            if not fragments:
+                break
+        result.extend(fragments)
+    return merge_date_ranges(result)
+
+
+def _merge_variants(variants: list[dict]) -> list[dict]:
+    grouped: dict[tuple, list[list[str]]] = {}
+    for variant in variants:
+        product = str(variant.get("product", ""))
+        dep = variant.get("dep_time", "") or ""
+        arr = variant.get("arr_time", "") or ""
+        days = tuple(variant.get("days") or [])
+        grouped.setdefault((product, dep, arr, days), []).extend(
+            variant.get("effective_dates") or []
+        )
+    rows = []
+    for (product, dep, arr, days), ranges in grouped.items():
+        rows.append({
+            "product": product,
+            "dep_time": dep,
+            "arr_time": arr,
+            "days": list(days),
+            "effective_dates": merge_date_ranges(ranges),
+        })
+    return sorted(
+        rows,
+        key=lambda v: (
+            (v["effective_dates"] or [["9999-12-31", "9999-12-31"]])[0][0],
+            0 if v["product"] == "666" else 1,
+            v["dep_time"] or "99:99",
+            v["arr_time"] or "99:99",
+        ),
+    )
+
+
+def _overlay_record(previous: dict, fresh: dict) -> dict:
+    """新 HNA 记录只覆盖日期交集，旧记录作为未覆盖日期的回退。"""
+    new_variants = _record_variants(fresh)
+    new_dates = [r for v in new_variants for r in v.get("effective_dates") or []]
+    old_variants = _record_variants(previous)
+    old_remaining = []
+    for variant in old_variants:
+        remaining = subtract_date_ranges(variant.get("effective_dates") or [], new_dates)
+        old_remaining.extend(
+            [dict(variant, effective_dates=[r]) for r in remaining]
+        )
+    variants = _merge_variants(old_remaining + new_variants)
+    representative = variants[0] if variants else {}
+    products = {
+        p
+        for v in variants
+        for p in str(v.get("product", "")).split("/")
+        if p
+    }
+    merged = dict(previous)
+    for side in ("origin", "dest"):
+        value = dict(merged.get(side) or {})
+        for key, item in (fresh.get(side) or {}).items():
+            if not value.get(key) and item:
+                value[key] = item
+        merged[side] = value
+    merged.update({
+        "carrier": merged.get("carrier") or fresh.get("carrier", ""),
+        "dep_time": representative.get("dep_time", ""),
+        "arr_time": representative.get("arr_time", ""),
+        "days": sorted({d for v in variants for d in v.get("days") or []}),
+        "days_csv": fresh.get("days_csv") or previous.get("days_csv", []),
+        "days_hna": fresh.get("days_hna") or previous.get("days_hna", []),
+        "csv_dates": fresh.get("csv_dates") or previous.get("csv_dates", []),
+        "hna_dates": fresh.get("hna_dates") or previous.get("hna_dates", []),
+        "effective_dates": merge_date_ranges(
+            [r for v in variants for r in v.get("effective_dates") or []]
+        ),
+        "schedule_variants": variants,
+        "csv_products": fresh.get("csv_products") or previous.get("csv_products", []),
+        "hna_products": fresh.get("hna_products") or previous.get("hna_products", []),
+        "product": product_label(products),
+        "product_conflict": False,
+        "review_decision": None,
+        "notes": fresh.get("notes") or previous.get("notes"),
+        "source": "both" if fresh.get("source") == "both" or previous.get("source") == "both" else fresh.get("source", previous.get("source", "")),
+        "source_policy": "date-aware-hna-overlay",
+        "raw_csv_lines": sorted(set(previous.get("raw_csv_lines", [])) | set(fresh.get("raw_csv_lines", []))),
+    })
+    return merged
+
+
+def _build_hna_overlay(
+    csv_flights: list[Flight],
+    hna_files: dict[str, list[Flight]],
+    airports: AirportIndex,
+    previous_records: list[dict] | None = None,
+) -> list[dict]:
+    fresh_records = _build_hna_primary(csv_flights, hna_files, airports)
+    fresh_by_key = {_record_key(r): r for r in fresh_records}
+    previous_by_key = {_record_key(r): r for r in (previous_records or [])}
+    records = []
+    for key in sorted(set(previous_by_key) | set(fresh_by_key)):
+        previous = previous_by_key.get(key)
+        fresh = fresh_by_key.get(key)
+        if previous and fresh:
+            records.append(_overlay_record(previous, fresh))
+        elif previous:
+            record = dict(previous)
+            record["source_policy"] = "date-aware-hna-overlay"
+            records.append(record)
+        else:
+            record = dict(fresh)
+            record["source_policy"] = "date-aware-hna-overlay"
+            records.append(record)
+    return records
+
+
+def _build_hna_primary(
+    csv_flights: list[Flight],
+    hna_files: dict[str, list[Flight]],
+    airports: AirportIndex,
+) -> list[dict]:
+    """以 HNA666 最新档位页为主，CSV 只补机场/IATA 等结构化信息。"""
+    csv_group: dict[tuple, list[Flight]] = {}
+    for fl in csv_flights:
+        csv_group.setdefault(canonical_key(fl), []).append(fl)
+    hna_by_product = {
+        product: product_records(hna_files, product)
+        for product in ("666", "2666")
+    }
+    hna_groups: dict[tuple, dict[str, list[Flight]]] = {}
+    for product, flights in hna_by_product.items():
+        for fl in flights:
+            hna_groups.setdefault(canonical_key(fl), {}).setdefault(product, []).append(fl)
+
+    records = []
+    for key in sorted(hna_groups):
+        fl_no, o_city, d_city = key
+        csv_recs = csv_group.get(key, [])
+        by_product = hna_groups[key]
+        hna_recs = [fl for product in ("666", "2666") for fl in by_product.get(product, [])]
+        hna_products = set(by_product)
+        variants = _schedule_variants(by_product)
+        representative = variants[0] if variants else {
+            "dep_time": "", "arr_time": "", "days": [], "effective_dates": [],
+        }
+        hna_dates = merge_date_ranges([r for fl in hna_recs for r in fl.date_ranges])
+        hna_days = sorted({d for fl in hna_recs for d in fl.days})
+        csv_products = {p for fl in csv_recs for p in fl.product.split("/") if p}
+
+        # HNA 负责航班事实；CSV 仅作为机场全名/IATA 的补全源。
+        hna_ref = hna_recs[0] if hna_recs else None
+        ref = csv_recs[0] if csv_recs else hna_ref
+
+        def resolve_iata(side_ref, city):
+            if side_ref and side_ref.source == "csv" and side_ref.origin_iata and side_ref.dest_iata:
+                return side_ref.origin_iata, side_ref.dest_iata
+            if not side_ref:
+                return "", ""
+            if side_ref.origin_city == city:
+                iata = side_ref.origin_iata or airports.lookup(city, side_ref.origin_airport)[0]
+                return iata, side_ref.dest_iata
+            iata = side_ref.dest_iata or airports.lookup(city, side_ref.dest_airport)[0]
+            return side_ref.origin_iata, iata
+
+        o_iata, _ = resolve_iata(ref, o_city)
+        _, d_iata = resolve_iata(ref, d_city)
+        records.append({
+            "flight_no": fl_no,
+            "carrier": (hna_ref.carrier if hna_ref and hna_ref.carrier else (ref.carrier if ref else "")),
+            "origin": {"city": o_city, "airport": ref.origin_airport if ref else "", "iata": o_iata},
+            "dest": {"city": d_city, "airport": ref.dest_airport if ref else "", "iata": d_iata},
+            "dep_time": representative["dep_time"],
+            "arr_time": representative["arr_time"],
+            "days": hna_days,
+            "days_csv": sorted({d for fl in csv_recs for d in fl.days}),
+            "days_hna": hna_days,
+            "csv_dates": _csv_effective_dates(csv_recs),
+            "hna_dates": hna_dates,
+            "effective_dates": hna_dates,
+            "schedule_variants": variants,
+            "csv_products": sorted(csv_products),
+            "hna_products": sorted(hna_products),
+            "product": product_label(hna_products),
+            "product_conflict": False,
+            "review_decision": None,
+            "notes": next((fl.notes for fl in csv_recs if fl.notes), None),
+            "source": "both" if csv_recs else "hna",
+            "source_policy": "hna-primary",
+            "raw_csv_lines": sorted({fl.raw.get("source_line", "") for fl in csv_recs if fl.raw.get("source_line")}),
+        })
+    return records
+
+
 def build(csv_flights: list[Flight], hna_files: dict[str, list[Flight]],
-          decisions: dict[str, str] | None = None, airports: AirportIndex | None = None) -> list[dict]:
+          decisions: dict[str, str] | None = None, airports: AirportIndex | None = None,
+          source_policy: str = "merge", previous_records: list[dict] | None = None) -> list[dict]:
+    if source_policy == "hna-primary":
+        return _build_hna_primary(csv_flights, hna_files, airports or AirportIndex())
+    if source_policy == "date-aware":
+        return _build_hna_overlay(
+            csv_flights, hna_files, airports or AirportIndex(), previous_records
+        )
+    if source_policy != "merge":
+        raise ValueError(f"未知 source_policy: {source_policy}")
     decisions = decisions or {}
     airports = airports or AirportIndex()
     csv_group: dict[tuple, list[Flight]] = {}
@@ -250,15 +563,31 @@ def build(csv_flights: list[Flight], hna_files: dict[str, list[Flight]],
 
 
 def main() -> int:
+    argv = sys.argv[1:]
     csv_flights = load_csv(CSV_DEFAULT)
-    hna_files = {name: load_html(HNA666_DIR / name) for name in HNA666_FILES}
-    records = build(csv_flights, hna_files, decisions=load_decisions())
+    hna_files = load_hna_bundle(HNA666_DIR)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / "flights_normalized.json"
+    previous_path = out
+    if "--previous" in argv:
+        index = argv.index("--previous") + 1
+        if index < len(argv):
+            previous_path = Path(argv[index])
+    previous_records = None
+    if previous_path.exists():
+        previous_payload = json.loads(previous_path.read_text(encoding="utf-8"))
+        previous_records = previous_payload.get("records", [])
+    records = build(
+        csv_flights,
+        hna_files,
+        decisions=load_decisions(),
+        source_policy="date-aware",
+        previous_records=previous_records,
+    )
     payload = {
         "generated_at": date.today().isoformat(),
         "count": len(records),
-        "note": "product=并集(宁多勿漏)，effective_dates=HNA666实际执飞优先/CSV备注修正兜底；product_conflict=True 需人工复核",
+        "note": "source_policy=date-aware-hna-overlay；HNA666 新数据仅覆盖日期交集，未覆盖日期保留旧底表；CSV 仅补机场/IATA并保留审计字段；多时刻保存在 schedule_variants",
         "records": records,
     }
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
