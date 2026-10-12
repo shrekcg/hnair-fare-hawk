@@ -1,7 +1,7 @@
 {
  "generated_at": "2026-10-13",
- "count": 2573,
- "note": "source_policy=date-aware-hna-overlay；HNA666 新数据仅覆盖日期交集，未覆盖日期保留旧底表；CSV 仅补机场/IATA并保留审计字段；多时刻保存在 schedule_variants；查询观测固化: 2026-10-27 00:00:00",
+ "count": 2574,
+ "note": "source_policy=date-aware-hna-overlay；HNA666 新数据仅覆盖日期交集，未覆盖日期保留旧底表；CSV 仅补机场/IATA并保留审计字段；多时刻保存在 schedule_variants；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-25 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-27 00:00:00；查询观测固化: 2026-10-26 00:00:00；查询观测固化: 2026-10-25 00:00:00；查询观测固化: 2026-10-27 00:00:00；Excel 冬春差异经官方查价核验固化 2026-10-13；查询观测固化: 2026-10-27 00:00:00",
  "records": [
   {
    "flight_no": "8L9501",
@@ -918,8 +918,8 @@
     "iata": "XMN",
     "terminal": "T4"
    },
-   "dep_time": "07:40",
-   "arr_time": "10:00",
+   "dep_time": "07:00",
+   "arr_time": "09:15",
    "days": [
     1,
     2,
@@ -983,7 +983,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "368"
@@ -1086,7 +1086,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9517",
@@ -2075,8 +2076,8 @@
     "iata": "HRB",
     "terminal": "T2"
    },
-   "dep_time": "06:50",
-   "arr_time": "14:25",
+   "dep_time": "06:35",
+   "arr_time": "13:50",
    "days": [
     2,
     4,
@@ -2121,7 +2122,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "214"
@@ -2138,8 +2139,8 @@
       "code": "KOW",
       "city": "赣州",
       "terminal": "T2",
-      "arrive": "09:40",
-      "depart": "10:25",
+      "arrive": "08:55",
+      "depart": "09:40",
       "stay": "45m"
      }
     ]
@@ -2163,8 +2164,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:35",
+     "arr_time": "13:50",
      "days": [
       2,
       4,
@@ -2179,8 +2180,8 @@
     },
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:35",
+     "arr_time": "13:50",
      "days": [
       2,
       4,
@@ -2194,7 +2195,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9545",
@@ -2800,10 +2802,11 @@
    "dest": {
     "city": "哈尔滨",
     "airport": "太平",
-    "iata": "HRB"
+    "iata": "HRB",
+    "terminal": "T2"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "06:40",
+   "arr_time": "12:40",
    "days": [
     1,
     3,
@@ -2833,8 +2836,8 @@
    "schedule_variants": [
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:40",
+     "arr_time": "12:40",
      "days": [
       1,
       3,
@@ -2850,8 +2853,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:40",
+     "arr_time": "12:40",
      "days": [
       1,
       3,
@@ -2874,10 +2877,29 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "BFY"
+    ],
+    "stops_detail": [
+     {
+      "code": "BFY",
+      "city": "蚌埠",
+      "terminal": "",
+      "arrive": "09:30",
+      "depart": "10:15",
+      "stay": "45m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9557",
@@ -2964,10 +2986,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9560",
@@ -4101,8 +4130,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "20:05",
-   "arr_time": "00:55",
+   "dep_time": "19:20",
+   "arr_time": "01:00",
    "days": [
     1,
     2,
@@ -4163,7 +4192,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1063",
@@ -4181,9 +4210,9 @@
       "code": "KOW",
       "city": "赣州",
       "terminal": "T2",
-      "arrive": "21:50",
-      "depart": "22:35",
-      "stay": "45m"
+      "arrive": "21:15",
+      "depart": "22:15",
+      "stay": "1h"
      }
     ]
    },
@@ -4210,8 +4239,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "19:20",
+     "arr_time": "01:00",
      "days": [
       1,
       2,
@@ -4246,7 +4275,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9572",
@@ -4263,8 +4293,8 @@
     "iata": "KOW",
     "terminal": "T2"
    },
-   "dep_time": "20:05",
-   "arr_time": "21:50",
+   "dep_time": "19:20",
+   "arr_time": "21:15",
    "days": [
     1,
     2,
@@ -4325,7 +4355,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1064",
@@ -4396,7 +4426,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9572",
@@ -4412,8 +4443,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "22:35",
-   "arr_time": "00:50",
+   "dep_time": "22:15",
+   "arr_time": "01:00",
    "days": [
     1,
     2,
@@ -4470,7 +4501,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1477"
@@ -4564,7 +4595,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9588",
@@ -6185,8 +6217,8 @@
     "iata": "KHN",
     "terminal": "T2"
    },
-   "dep_time": "07:00",
-   "arr_time": "11:25",
+   "dep_time": "08:05",
+   "arr_time": "12:20",
    "days": [
     1,
     2,
@@ -6243,7 +6275,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "143"
@@ -6260,8 +6292,8 @@
       "code": "DLU",
       "city": "大理",
       "terminal": "",
-      "arrive": "08:10",
-      "depart": "08:55",
+      "arrive": "09:10",
+      "depart": "09:55",
       "stay": "45m"
      }
     ]
@@ -6289,8 +6321,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "08:05",
+     "arr_time": "12:20",
      "days": [
       1,
       2,
@@ -6328,7 +6360,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9617",
@@ -6894,8 +6927,8 @@
     "iata": "TFU",
     "terminal": "T2"
    },
-   "dep_time": "07:35",
-   "arr_time": "09:05",
+   "dep_time": "22:40",
+   "arr_time": "00:10",
    "days": [
     1,
     2,
@@ -6952,7 +6985,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "339"
@@ -7105,7 +7138,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 100
   },
   {
    "flight_no": "8L9631",
@@ -8699,15 +8733,16 @@
    "origin": {
     "city": "成都",
     "airport": "天府",
-    "iata": "TFU"
+    "iata": "TFU",
+    "terminal": "T2"
    },
    "dest": {
     "city": "济南",
     "airport": "遥墙",
     "iata": "TNA"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "08:40",
+   "arr_time": "14:15",
    "days": [
     1,
     2,
@@ -8743,8 +8778,8 @@
    "schedule_variants": [
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "08:40",
+     "arr_time": "14:15",
      "days": [
       1,
       2,
@@ -8769,10 +8804,29 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "KOW"
+    ],
+    "stops_detail": [
+     {
+      "code": "KOW",
+      "city": "赣州",
+      "terminal": "T2",
+      "arrive": "10:55",
+      "depart": "11:50",
+      "stay": "55m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9657",
@@ -9202,8 +9256,8 @@
     "iata": "NKG",
     "terminal": "T1"
    },
-   "dep_time": "07:00",
-   "arr_time": "11:55",
+   "dep_time": "07:30",
+   "arr_time": "12:15",
    "days": [
     1,
     3,
@@ -9250,7 +9304,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-25",
    "source": "both",
    "raw_csv_lines": [
     "147"
@@ -9267,8 +9321,8 @@
       "code": "JRJ",
       "city": "赣州",
       "terminal": "",
-      "arrive": "09:30",
-      "depart": "10:15",
+      "arrive": "09:55",
+      "depart": "10:40",
       "stay": "45m"
      }
     ]
@@ -9292,8 +9346,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:30",
+     "arr_time": "12:15",
      "days": [
       1,
       3,
@@ -9309,8 +9363,8 @@
     },
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:30",
+     "arr_time": "12:15",
      "days": [
       1,
       3,
@@ -9325,7 +9379,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9665",
@@ -9389,7 +9444,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "148"
@@ -9874,10 +9929,11 @@
    "dest": {
     "city": "喀什",
     "airport": "徕宁",
-    "iata": "KHG"
+    "iata": "KHG",
+    "terminal": "T2"
    },
    "dep_time": "07:00",
-   "arr_time": "09:05",
+   "arr_time": "09:20",
    "days": [
     1,
     3,
@@ -9903,7 +9959,7 @@
    "effective_dates": [
     [
      "2026-09-02",
-     "2026-10-24"
+     "2026-12-31"
     ]
    ],
    "csv_products": [],
@@ -9914,7 +9970,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "raw_csv_lines": [],
    "schedule_variants": [
@@ -9974,9 +10030,35 @@
        "2026-10-23"
       ]
      ]
+    },
+    {
+     "product": "666/2666",
+     "dep_time": "07:00",
+     "arr_time": "09:20",
+     "days": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "effective_dates": [
+      [
+       "2026-10-25",
+       "2026-12-31"
+      ]
+     ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9684",
@@ -9984,15 +10066,17 @@
    "origin": {
     "city": "哈尔滨",
     "airport": "太平",
-    "iata": "HRB"
+    "iata": "HRB",
+    "terminal": "T2"
    },
    "dest": {
     "city": "成都",
     "airport": "天府",
-    "iata": "TFU"
+    "iata": "TFU",
+    "terminal": "T2"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "19:05",
+   "arr_time": "00:55",
    "days": [
     1,
     2,
@@ -10028,8 +10112,8 @@
    "schedule_variants": [
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "19:05",
+     "arr_time": "00:55",
      "days": [
       1,
       2,
@@ -10054,10 +10138,29 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "SJW"
+    ],
+    "stops_detail": [
+     {
+      "code": "SJW",
+      "city": "石家庄",
+      "terminal": "T2",
+      "arrive": "21:25",
+      "depart": "22:15",
+      "stay": "50m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9684",
@@ -11447,8 +11550,8 @@
     "airport": "揭阳潮汕国际机场",
     "iata": "SWA"
    },
-   "dep_time": "07:15",
-   "arr_time": "09:40",
+   "dep_time": "06:40",
+   "arr_time": "09:00",
    "days": [
     1,
     2,
@@ -11505,7 +11608,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "150"
@@ -11578,7 +11681,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9710",
@@ -11980,8 +12084,8 @@
     "iata": "TFU",
     "terminal": "T2"
    },
-   "dep_time": "22:05",
-   "arr_time": "00:35",
+   "dep_time": "22:00",
+   "arr_time": "00:40",
    "days": [
     1,
     2,
@@ -12038,7 +12142,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1398"
@@ -12111,7 +12215,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9721",
@@ -15394,10 +15499,11 @@
    "dest": {
     "city": "温州",
     "airport": "龙湾",
-    "iata": "WNZ"
+    "iata": "WNZ",
+    "terminal": "T2"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "06:55",
+   "arr_time": "11:45",
    "days": [
     1,
     3,
@@ -15427,8 +15533,8 @@
    "schedule_variants": [
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:55",
+     "arr_time": "11:45",
      "days": [
       1,
       3,
@@ -15444,8 +15550,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:55",
+     "arr_time": "11:45",
      "days": [
       1,
       3,
@@ -15468,10 +15574,29 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "KOW"
+    ],
+    "stops_detail": [
+     {
+      "code": "KOW",
+      "city": "赣州",
+      "terminal": "T2",
+      "arrive": "09:15",
+      "depart": "10:20",
+      "stay": "1h5m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9783",
@@ -16023,10 +16148,11 @@
    "dest": {
     "city": "宁波",
     "airport": "栎社",
-    "iata": "NGB"
+    "iata": "NGB",
+    "terminal": "T1"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "07:00",
+   "arr_time": "11:35",
    "days": [
     1,
     2,
@@ -16062,8 +16188,8 @@
    "schedule_variants": [
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:00",
+     "arr_time": "11:35",
      "days": [
       1,
       2,
@@ -16082,8 +16208,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:00",
+     "arr_time": "11:35",
      "days": [
       1,
       2,
@@ -16109,10 +16235,29 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "KWE"
+    ],
+    "stops_detail": [
+     {
+      "code": "KWE",
+      "city": "贵阳",
+      "terminal": "T2",
+      "arrive": "08:25",
+      "depart": "09:25",
+      "stay": "1h"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9797",
@@ -18755,8 +18900,8 @@
     "iata": "SHA",
     "terminal": "T2"
    },
-   "dep_time": "07:20",
-   "arr_time": "12:00",
+   "dep_time": "07:05",
+   "arr_time": "11:45",
    "days": [
     2,
     4,
@@ -18801,7 +18946,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "268"
@@ -18818,8 +18963,8 @@
       "code": "YIC",
       "city": "宜春",
       "terminal": "",
-      "arrive": "09:30",
-      "depart": "10:15",
+      "arrive": "09:15",
+      "depart": "10:00",
       "stay": "45m"
      }
     ]
@@ -18843,8 +18988,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:05",
+     "arr_time": "11:45",
      "days": [
       2,
       4,
@@ -18859,8 +19004,8 @@
     },
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:05",
+     "arr_time": "11:45",
      "days": [
       2,
       4,
@@ -18874,7 +19019,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9837",
@@ -19617,10 +19763,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9854",
@@ -19780,7 +19933,8 @@
    "dest": {
     "city": "南昌",
     "airport": "昌北",
-    "iata": "KHN"
+    "iata": "KHN",
+    "terminal": "T2"
    },
    "dep_time": "07:00",
    "arr_time": "09:15",
@@ -19866,10 +20020,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9856",
@@ -20277,8 +20438,8 @@
     "airport": "合肥新桥国际机场",
     "iata": "HFE"
    },
-   "dep_time": "07:20",
-   "arr_time": "09:55",
+   "dep_time": "07:40",
+   "arr_time": "10:10",
    "days": [
     1,
     2,
@@ -20335,7 +20496,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "270"
@@ -20428,7 +20589,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9863",
@@ -20441,7 +20603,8 @@
    "dest": {
     "city": "成都",
     "airport": "天府",
-    "iata": "TFU"
+    "iata": "TFU",
+    "terminal": "T2"
    },
    "dep_time": "07:30",
    "arr_time": "09:00",
@@ -20518,7 +20681,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 100
   },
   {
    "flight_no": "8L9863",
@@ -20533,8 +20703,8 @@
     "airport": "褡裢",
     "iata": "XNT"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "07:30",
+   "arr_time": "12:30",
    "days": [
     1,
     3,
@@ -20564,8 +20734,8 @@
    "schedule_variants": [
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:30",
+     "arr_time": "12:30",
      "days": [
       1,
       3,
@@ -20581,8 +20751,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:30",
+     "arr_time": "12:30",
      "days": [
       1,
       3,
@@ -20605,10 +20775,29 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "TFU"
+    ],
+    "stops_detail": [
+     {
+      "code": "TFU",
+      "city": "成都",
+      "terminal": "T2",
+      "arrive": "09:00",
+      "depart": "10:05",
+      "stay": "1h5m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9865",
@@ -22091,8 +22280,8 @@
     "airport": "珠海金湾机场",
     "iata": "ZUH"
    },
-   "dep_time": "07:35",
-   "arr_time": "09:45",
+   "dep_time": "07:30",
+   "arr_time": "09:35",
    "days": [
     1,
     2,
@@ -22153,7 +22342,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "421",
@@ -22208,8 +22397,8 @@
     },
     {
      "product": "666",
-     "dep_time": "07:05",
-     "arr_time": "09:10",
+     "dep_time": "07:30",
+     "arr_time": "09:35",
      "days": [
       1,
       2,
@@ -22228,8 +22417,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "07:05",
-     "arr_time": "09:10",
+     "dep_time": "07:30",
+     "arr_time": "09:35",
      "days": [
       1,
       2,
@@ -22247,7 +22436,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9886",
@@ -22424,8 +22614,8 @@
     "iata": "SHA",
     "terminal": "T2"
    },
-   "dep_time": "09:00",
-   "arr_time": "12:10",
+   "dep_time": "08:15",
+   "arr_time": "11:10",
    "days": [
     1,
     2,
@@ -22474,7 +22664,7 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-25",
    "source": "both",
    "raw_csv_lines": [
     "701"
@@ -22541,7 +22731,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9889",
@@ -22670,15 +22861,16 @@
    "origin": {
     "city": "深圳",
     "airport": "深圳宝安国际机场",
-    "iata": "SZX"
+    "iata": "SZX",
+    "terminal": "T3"
    },
    "dest": {
     "city": "昆明",
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "23:00",
-   "arr_time": "01:20",
+   "dep_time": "23:05",
+   "arr_time": "01:40",
    "days": [
     1,
     3,
@@ -22784,7 +22976,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9891",
@@ -23231,7 +23430,7 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "865"
@@ -23273,8 +23472,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "19:20",
+     "arr_time": "00:30",
      "days": [
       2,
       4,
@@ -23288,7 +23487,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9895",
@@ -26230,10 +26430,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 100
   },
   {
    "flight_no": "8L9953",
@@ -26335,7 +26542,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 100
   },
   {
    "flight_no": "8L9954",
@@ -26732,8 +26946,8 @@
     "iata": "SYX",
     "terminal": "T3"
    },
-   "dep_time": "07:30",
-   "arr_time": "09:35",
+   "dep_time": "07:35",
+   "arr_time": "09:40",
    "days": [
     1,
     2,
@@ -26790,7 +27004,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "314"
@@ -26863,7 +27077,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9970",
@@ -26982,8 +27197,8 @@
     "iata": "HAK",
     "terminal": "T1"
    },
-   "dep_time": "07:00",
-   "arr_time": "08:55",
+   "dep_time": "07:35",
+   "arr_time": "09:30",
    "days": [
     1,
     2,
@@ -27040,7 +27255,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "161"
@@ -27153,7 +27368,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9972",
@@ -27169,8 +27385,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "20:10",
-   "arr_time": "22:25",
+   "dep_time": "21:15",
+   "arr_time": "23:30",
    "days": [
     1,
     2,
@@ -27227,7 +27443,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1104"
@@ -27340,7 +27556,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9973",
@@ -27353,10 +27570,11 @@
    "dest": {
     "city": "海口",
     "airport": "海口美兰国际机场",
-    "iata": "HAK"
+    "iata": "HAK",
+    "terminal": "T1"
    },
-   "dep_time": "20:00",
-   "arr_time": "21:50",
+   "dep_time": "19:20",
+   "arr_time": "21:15",
    "days": [
     1,
     2,
@@ -27412,7 +27630,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1029"
@@ -27476,7 +27694,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9974",
@@ -27484,15 +27709,16 @@
    "origin": {
     "city": "海口",
     "airport": "海口美兰国际机场",
-    "iata": "HAK"
+    "iata": "HAK",
+    "terminal": "T1"
    },
    "dest": {
     "city": "昆明",
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "23:00",
-   "arr_time": "00:55",
+   "dep_time": "22:15",
+   "arr_time": "00:30",
    "days": [
     1,
     2,
@@ -27549,7 +27775,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1536"
@@ -27616,7 +27842,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9976",
@@ -27632,8 +27865,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "22:20",
-   "arr_time": "00:40",
+   "dep_time": "21:15",
+   "arr_time": "23:55",
    "days": [
     1,
     2,
@@ -27690,7 +27923,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1336"
@@ -27763,7 +27996,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9977",
@@ -27778,8 +28012,8 @@
     "airport": "呼和浩特白塔国际机场",
     "iata": "HET"
    },
-   "dep_time": "07:45",
-   "arr_time": "10:55",
+   "dep_time": "07:15",
+   "arr_time": "10:30",
    "days": [
     1,
     2,
@@ -27836,7 +28070,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "340"
@@ -27909,7 +28143,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9980",
@@ -27925,8 +28160,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "19:55",
-   "arr_time": "22:25",
+   "dep_time": "20:40",
+   "arr_time": "23:15",
    "days": [
     1,
     2,
@@ -27982,7 +28217,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "997"
@@ -28055,7 +28290,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "8L9985",
@@ -28068,7 +28304,8 @@
    "dest": {
     "city": "上海",
     "airport": "浦东",
-    "iata": "PVG"
+    "iata": "PVG",
+    "terminal": "T2"
    },
    "dep_time": "08:20",
    "arr_time": "11:20",
@@ -28133,10 +28370,17 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-25；官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "8L9986",
@@ -29083,10 +29327,17 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H6018",
@@ -29099,7 +29350,8 @@
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "21:40",
    "arr_time": "23:40",
@@ -29169,10 +29421,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H6024",
@@ -29632,8 +29891,8 @@
     "iata": "KWE",
     "terminal": "T2"
    },
-   "dep_time": "20:20",
-   "arr_time": "22:55",
+   "dep_time": "19:10",
+   "arr_time": "22:00",
    "days": [
     1,
     2,
@@ -29690,7 +29949,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1120"
@@ -29776,7 +30035,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H6036",
@@ -29929,7 +30189,8 @@
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "19:30",
    "arr_time": "22:15",
@@ -29985,10 +30246,17 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8305",
@@ -29996,15 +30264,16 @@
    "origin": {
     "city": "西安",
     "airport": "西安咸阳国际机场",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "昆明",
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "06:45",
-   "arr_time": "08:50",
+   "dep_time": "06:30",
+   "arr_time": "08:35",
    "days": [
     1,
     2,
@@ -30061,7 +30330,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "89"
@@ -30128,7 +30397,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8307",
@@ -30565,8 +30841,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "22:40",
-   "arr_time": "23:55",
+   "dep_time": "22:20",
+   "arr_time": "23:20",
    "days": [
     2,
     4,
@@ -30611,7 +30887,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "1485"
@@ -30672,7 +30948,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 100
   },
   {
    "flight_no": "9H8317",
@@ -31110,12 +31387,14 @@
    "origin": {
     "city": "深圳",
     "airport": "宝安",
-    "iata": "SZX"
+    "iata": "SZX",
+    "terminal": "T3"
    },
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "19:20",
    "arr_time": "22:05",
@@ -31168,10 +31447,17 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8325",
@@ -31451,7 +31737,8 @@
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "21:45",
    "arr_time": "23:40",
@@ -31525,10 +31812,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8329",
@@ -31544,8 +31838,8 @@
     "airport": "乌鲁木齐天山国际机场",
     "iata": "URC"
    },
-   "dep_time": "06:20",
-   "arr_time": "09:55",
+   "dep_time": "06:35",
+   "arr_time": "10:25",
    "days": [
     1,
     2,
@@ -31602,7 +31896,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "19"
@@ -31675,7 +31969,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8331",
@@ -31835,7 +32130,7 @@
     "iata": "CKG",
     "terminal": "T3"
    },
-   "dep_time": "07:00",
+   "dep_time": "06:50",
    "arr_time": "08:25",
    "days": [
     2,
@@ -31881,7 +32176,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "164"
@@ -31942,7 +32237,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 100
   },
   {
    "flight_no": "9H8336",
@@ -32061,8 +32357,8 @@
     "iata": "CSX",
     "terminal": "T2"
    },
-   "dep_time": "09:05",
-   "arr_time": "11:05",
+   "dep_time": "07:30",
+   "arr_time": "09:15",
    "days": [
     1,
     2,
@@ -32145,7 +32441,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
    "raw_csv_lines": [],
@@ -32154,7 +32450,8 @@
     "legs": 1,
     "stops": 0,
     "via": []
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8338",
@@ -32171,8 +32468,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "21:25",
-   "arr_time": "23:20",
+   "dep_time": "20:50",
+   "arr_time": "22:30",
    "days": [
     1,
     2,
@@ -32229,7 +32526,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1308"
@@ -32302,7 +32599,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8345",
@@ -32797,14 +33095,16 @@
    "origin": {
     "city": "三亚",
     "airport": "三亚凤凰国际机场",
-    "iata": "SYX"
+    "iata": "SYX",
+    "terminal": "T3"
    },
    "dest": {
     "city": "西安",
     "airport": "西安咸阳国际机场",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
-   "dep_time": "21:40",
+   "dep_time": "22:00",
    "arr_time": "00:55",
    "days": [
     1,
@@ -32862,7 +33162,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1346"
@@ -32929,7 +33229,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8353",
@@ -32945,7 +33252,7 @@
     "airport": "宜昌三峡机场",
     "iata": "YIH"
    },
-   "dep_time": "06:50",
+   "dep_time": "07:00",
    "arr_time": "08:20",
    "days": [
     1,
@@ -33003,7 +33310,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "199"
@@ -33114,7 +33421,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 100
   },
   {
    "flight_no": "9H8353",
@@ -33131,8 +33439,8 @@
     "iata": "WNZ",
     "terminal": "T2"
    },
-   "dep_time": "06:50",
-   "arr_time": "11:15",
+   "dep_time": "07:00",
+   "arr_time": "11:20",
    "days": [
     1,
     2,
@@ -33189,7 +33497,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "both",
    "raw_csv_lines": [
     "200"
@@ -33235,8 +33543,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:00",
+     "arr_time": "11:20",
      "days": [
       1,
       2,
@@ -33273,8 +33581,8 @@
     },
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "07:00",
+     "arr_time": "11:20",
      "days": [
       1,
       2,
@@ -33292,7 +33600,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8355",
@@ -33309,8 +33618,8 @@
     "iata": "KHG",
     "terminal": "T2"
    },
-   "dep_time": "07:25",
-   "arr_time": "12:10",
+   "dep_time": "06:40",
+   "arr_time": "11:35",
    "days": [
     1,
     2,
@@ -33363,7 +33672,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "291"
@@ -33432,7 +33741,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8356",
@@ -33530,12 +33840,14 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "沈阳",
     "airport": "桃仙",
-    "iata": "SHE"
+    "iata": "SHE",
+    "terminal": "T3"
    },
    "dep_time": "06:15",
    "arr_time": "08:55",
@@ -33637,10 +33949,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8371",
@@ -33786,7 +34105,7 @@
     "terminal": "T3"
    },
    "dep_time": "19:10",
-   "arr_time": "00:05",
+   "arr_time": "00:20",
    "days": [
     1,
     2,
@@ -33841,7 +34160,7 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "825"
@@ -33858,9 +34177,9 @@
       "code": "TEN",
       "city": "铜仁",
       "terminal": "",
-      "arrive": "21:20",
-      "depart": "22:20",
-      "stay": "1h"
+      "arrive": "21:30",
+      "depart": "22:40",
+      "stay": "1h10m"
      }
     ]
    },
@@ -33887,8 +34206,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "19:10",
+     "arr_time": "00:20",
      "days": [
       1,
       2,
@@ -33906,7 +34225,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8374",
@@ -33923,7 +34243,7 @@
     "iata": "TEN"
    },
    "dep_time": "19:10",
-   "arr_time": "21:20",
+   "arr_time": "21:30",
    "days": [
     1,
     2,
@@ -33978,7 +34298,7 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "826"
@@ -34031,7 +34351,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8374",
@@ -34047,8 +34368,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "22:20",
-   "arr_time": "00:05",
+   "dep_time": "22:40",
+   "arr_time": "00:20",
    "days": [
     1,
     2,
@@ -34105,7 +34426,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1442"
@@ -34218,7 +34539,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8376",
@@ -34231,7 +34553,8 @@
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "21:55",
    "arr_time": "00:50",
@@ -34317,10 +34640,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8379",
@@ -34966,8 +35296,8 @@
     "iata": "KWE",
     "terminal": "T2"
    },
-   "dep_time": "06:40",
-   "arr_time": "08:25",
+   "dep_time": "07:05",
+   "arr_time": "09:05",
    "days": [
     1,
     2,
@@ -35024,7 +35354,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "76"
@@ -35097,7 +35427,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8392",
@@ -35114,8 +35445,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "22:20",
-   "arr_time": "00:15",
+   "dep_time": "21:55",
+   "arr_time": "23:35",
    "days": [
     1,
     2,
@@ -35172,7 +35503,7 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "both",
    "raw_csv_lines": [
     "1443"
@@ -35245,7 +35576,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "9H8393",
@@ -35253,7 +35585,8 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "西双版纳",
@@ -35261,7 +35594,7 @@
     "iata": "JHG"
    },
    "dep_time": "06:10",
-   "arr_time": "08:55",
+   "arr_time": "09:00",
    "days": [
     1,
     2,
@@ -35298,7 +35631,7 @@
     {
      "product": "666",
      "dep_time": "06:10",
-     "arr_time": "08:55",
+     "arr_time": "09:00",
      "days": [
       1,
       2,
@@ -35318,7 +35651,7 @@
     {
      "product": "2666",
      "dep_time": "06:10",
-     "arr_time": "08:55",
+     "arr_time": "09:00",
      "days": [
       1,
       2,
@@ -35344,10 +35677,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8395",
@@ -35355,12 +35695,14 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "桂林",
     "airport": "两江",
-    "iata": "KWL"
+    "iata": "KWL",
+    "terminal": "T2"
    },
    "dep_time": "06:15",
    "arr_time": "08:20",
@@ -35434,10 +35776,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8396",
@@ -36225,15 +36574,17 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "三亚",
     "airport": "凤凰",
-    "iata": "SYX"
+    "iata": "SYX",
+    "terminal": "T3"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "06:40",
+   "arr_time": "11:35",
    "days": [
     2,
     4,
@@ -36261,8 +36612,8 @@
    "schedule_variants": [
     {
      "product": "666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:40",
+     "arr_time": "11:35",
      "days": [
       2,
       4,
@@ -36277,8 +36628,8 @@
     },
     {
      "product": "2666",
-     "dep_time": "",
-     "arr_time": "",
+     "dep_time": "06:40",
+     "arr_time": "11:35",
      "days": [
       2,
       4,
@@ -36300,10 +36651,29 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "JGS"
+    ],
+    "stops_detail": [
+     {
+      "code": "JGS",
+      "city": "井冈山",
+      "terminal": "",
+      "arrive": "08:40",
+      "depart": "09:25",
+      "stay": "45m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8411",
@@ -36311,7 +36681,8 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "吉安",
@@ -36386,10 +36757,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-27",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8413",
@@ -36945,7 +37323,8 @@
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "21:40",
    "arr_time": "00:20",
@@ -37031,10 +37410,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8436",
@@ -37241,12 +37627,14 @@
    "origin": {
     "city": "贵阳",
     "airport": "龙洞堡",
-    "iata": "KWE"
+    "iata": "KWE",
+    "terminal": "T2"
    },
    "dest": {
     "city": "厦门",
     "airport": "高崎",
-    "iata": "XMN"
+    "iata": "XMN",
+    "terminal": "T4"
    },
    "dep_time": "08:50",
    "arr_time": "11:05",
@@ -37311,10 +37699,17 @@
    "product": "2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8462",
@@ -37420,7 +37815,8 @@
    "origin": {
     "city": "贵阳",
     "airport": "龙洞堡",
-    "iata": "KWE"
+    "iata": "KWE",
+    "terminal": "T2"
    },
    "dest": {
     "city": "泉州",
@@ -37507,10 +37903,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8467",
@@ -37849,12 +38252,14 @@
    "origin": {
     "city": "南京",
     "airport": "禄口",
-    "iata": "NKG"
+    "iata": "NKG",
+    "terminal": "T1"
    },
    "dest": {
     "city": "贵阳",
     "airport": "龙洞堡",
-    "iata": "KWE"
+    "iata": "KWE",
+    "terminal": "T2"
    },
    "dep_time": "21:05",
    "arr_time": "23:45",
@@ -37940,10 +38345,17 @@
    "product": "666/2666",
    "product_conflict": false,
    "review_decision": null,
-   "notes": null,
+   "notes": "官方查价核验 2026-10-26",
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "9H8472",
@@ -48740,14 +49152,15 @@
    "origin": {
     "city": "深圳",
     "airport": "宝安",
-    "iata": "SZX"
+    "iata": "SZX",
+    "terminal": "T3"
    },
    "dest": {
     "city": "昆明",
     "airport": "长水",
     "iata": "KMG"
    },
-   "dep_time": "21:10",
+   "dep_time": "22:00",
    "arr_time": "23:55",
    "days": [
     1,
@@ -48834,7 +49247,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "FU6764",
@@ -64401,8 +64821,8 @@
     "iata": "HAK",
     "terminal": "T1"
    },
-   "dep_time": "13:15",
-   "arr_time": "17:55",
+   "dep_time": "08:00",
+   "arr_time": "12:15",
    "days": [
     2,
     4,
@@ -64484,13 +64904,14 @@
      {
       "code": "HJJ",
       "city": "怀化",
-      "terminal": "",
-      "arrive": "15:20",
-      "depart": "16:10",
-      "stay": "50m"
+      "terminal": "T1",
+      "arrive": "10:00",
+      "depart": "10:40",
+      "stay": "40m"
      }
     ]
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS6579",
@@ -84752,8 +85173,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "13:25",
-   "arr_time": "18:40",
+   "dep_time": "21:00",
+   "arr_time": "01:05",
    "days": [
     1,
     3,
@@ -84840,12 +85261,13 @@
       "code": "ZYI",
       "city": "遵义",
       "terminal": "",
-      "arrive": "15:45",
-      "depart": "16:50",
-      "stay": "1h5m"
+      "arrive": "23:00",
+      "depart": "23:45",
+      "stay": "45m"
      }
     ]
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7546",
@@ -85694,7 +86116,8 @@
    "dest": {
     "city": "喀什",
     "airport": "徕宁",
-    "iata": "KHG"
+    "iata": "KHG",
+    "terminal": "T2"
    },
    "dep_time": "08:05",
    "arr_time": "10:10",
@@ -85779,7 +86202,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7563",
@@ -85795,8 +86225,8 @@
     "iata": "KHG",
     "terminal": "T2"
    },
-   "dep_time": "14:40",
-   "arr_time": "16:40",
+   "dep_time": "19:45",
+   "arr_time": "21:50",
    "days": [
     1,
     3,
@@ -85858,7 +86288,8 @@
     "legs": 1,
     "stops": 0,
     "via": []
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7564",
@@ -95382,15 +95813,17 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "三亚",
     "airport": "凤凰",
-    "iata": "SYX"
+    "iata": "SYX",
+    "terminal": "T3"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "07:15",
+   "arr_time": "11:35",
    "days": [
     2,
     4,
@@ -95460,7 +95893,26 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "HNY"
+    ],
+    "stops_detail": [
+     {
+      "code": "HNY",
+      "city": "衡阳",
+      "terminal": "T1",
+      "arrive": "08:55",
+      "depart": "09:40",
+      "stay": "45m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7659",
@@ -96241,12 +96693,14 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "西双版纳",
     "airport": "嘎洒",
-    "iata": "JHG"
+    "iata": "JHG",
+    "terminal": "T1"
    },
    "dep_time": "08:00",
    "arr_time": "10:45",
@@ -96335,7 +96789,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7662",
@@ -96916,12 +97377,14 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "重庆",
     "airport": "江北",
-    "iata": "CKG"
+    "iata": "CKG",
+    "terminal": "T3"
    },
    "dep_time": "22:50",
    "arr_time": "00:30",
@@ -96994,7 +97457,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 100
   },
   {
    "flight_no": "GS7665",
@@ -98520,8 +98990,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "14:05",
-   "arr_time": "18:20",
+   "dep_time": "20:15",
+   "arr_time": "00:35",
    "days": [
     1,
     3,
@@ -98607,13 +99077,14 @@
      {
       "code": "JUH",
       "city": "池州",
-      "terminal": "",
-      "arrive": "15:40",
-      "depart": "16:20",
-      "stay": "40m"
+      "terminal": "T1",
+      "arrive": "21:45",
+      "depart": "22:30",
+      "stay": "45m"
      }
     ]
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "GS7680",
@@ -129877,15 +130348,17 @@
    "origin": {
     "city": "西安",
     "airport": "西安咸阳国际机场",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "海口",
     "airport": "海口美兰国际机场",
-    "iata": "HAK"
+    "iata": "HAK",
+    "terminal": "T1"
    },
-   "dep_time": "20:00",
-   "arr_time": "00:30",
+   "dep_time": "19:55",
+   "arr_time": "00:25",
    "days": [
     2,
     4,
@@ -129985,7 +130458,26 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "BFJ"
+    ],
+    "stops_detail": [
+     {
+      "code": "BFJ",
+      "city": "毕节",
+      "terminal": "",
+      "arrive": "21:45",
+      "depart": "22:30",
+      "stay": "45m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "GX8915",
@@ -155303,7 +155795,8 @@
    "origin": {
     "city": "广州",
     "airport": "白云",
-    "iata": "CAN"
+    "iata": "CAN",
+    "terminal": "T3"
    },
    "dest": {
     "city": "昆明",
@@ -155397,7 +155890,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "HU7210",
@@ -167144,15 +167644,17 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "海口",
     "airport": "美兰",
-    "iata": "HAK"
+    "iata": "HAK",
+    "terminal": "T2"
    },
-   "dep_time": "",
-   "arr_time": "",
+   "dep_time": "20:00",
+   "arr_time": "01:00",
    "days": [
     2,
     4,
@@ -167222,7 +167724,26 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "stopover",
+    "legs": 1,
+    "stops": 1,
+    "via": [
+     "LZH"
+    ],
+    "stops_detail": [
+     {
+      "code": "LZH",
+      "city": "柳州",
+      "terminal": "",
+      "arrive": "22:30",
+      "depart": "23:35",
+      "stay": "1h5m"
+     }
+    ]
+   },
+   "tax": 140
   },
   {
    "flight_no": "HU7367",
@@ -173967,15 +174488,17 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "海口",
     "airport": "美兰",
-    "iata": "HAK"
+    "iata": "HAK",
+    "terminal": "T2"
    },
    "dep_time": "07:30",
-   "arr_time": "10:25",
+   "arr_time": "10:30",
    "days": [
     1,
     2,
@@ -174061,7 +174584,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "HU7470",
@@ -194868,8 +195398,8 @@
     "airport": "昆明长水国际机场",
     "iata": "KMG"
    },
-   "dep_time": "07:25",
-   "arr_time": "09:35",
+   "dep_time": "06:55",
+   "arr_time": "09:15",
    "days": [
     1,
     2,
@@ -194999,7 +195529,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "HU7769",
@@ -202350,8 +202881,8 @@
     "airport": "乌鲁木齐天山国际机场",
     "iata": "URC"
    },
-   "dep_time": "21:25",
-   "arr_time": "01:15",
+   "dep_time": "20:10",
+   "arr_time": "23:55",
    "days": [
     1,
     2,
@@ -202481,7 +203012,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "HU7870",
@@ -202498,8 +203030,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "07:35",
-   "arr_time": "10:20",
+   "dep_time": "06:50",
+   "arr_time": "09:40",
    "days": [
     1,
     2,
@@ -202629,7 +203161,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "HU7871",
@@ -202878,15 +203411,17 @@
    "origin": {
     "city": "三亚",
     "airport": "三亚凤凰国际机场",
-    "iata": "SYX"
+    "iata": "SYX",
+    "terminal": "T3"
    },
    "dest": {
     "city": "西安",
     "airport": "西安咸阳国际机场",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
-   "dep_time": "19:55",
-   "arr_time": "23:10",
+   "dep_time": "20:05",
+   "arr_time": "23:15",
    "days": [
     1,
     2,
@@ -203011,7 +203546,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "HU7879",
@@ -204215,8 +204757,8 @@
     "iata": "XIY",
     "terminal": "T3"
    },
-   "dep_time": "07:30",
-   "arr_time": "10:40",
+   "dep_time": "08:20",
+   "arr_time": "11:30",
    "days": [
     1,
     2,
@@ -204346,7 +204888,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 140
   },
   {
    "flight_no": "HU7909",
@@ -207722,8 +208265,8 @@
     "iata": "CKG",
     "terminal": "T3"
    },
-   "dep_time": "19:15",
-   "arr_time": "20:40",
+   "dep_time": "19:20",
+   "arr_time": "20:50",
    "days": [
     1,
     2,
@@ -207831,7 +208374,8 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "tax": 100
   },
   {
    "flight_no": "JD5078",
@@ -207987,12 +208531,14 @@
    "origin": {
     "city": "贵阳",
     "airport": "龙洞堡",
-    "iata": "KWE"
+    "iata": "KWE",
+    "terminal": "T2"
    },
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "20:55",
    "arr_time": "22:55",
@@ -208069,7 +208615,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "JD5084",
@@ -211718,15 +212271,17 @@
    "origin": {
     "city": "西安",
     "airport": "西安咸阳国际机场",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "桂林",
     "airport": "桂林两江国际机场",
-    "iata": "KWL"
+    "iata": "KWL",
+    "terminal": "T2"
    },
-   "dep_time": "07:05",
-   "arr_time": "09:15",
+   "dep_time": "19:20",
+   "arr_time": "21:40",
    "days": [
     1,
     2,
@@ -211892,7 +212447,14 @@
      ]
     }
    ],
-   "source_policy": "date-aware-hna-overlay"
+   "source_policy": "date-aware-hna-overlay",
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "JD5144",
@@ -213780,12 +214342,14 @@
    "origin": {
     "city": "三亚",
     "airport": "凤凰",
-    "iata": "SYX"
+    "iata": "SYX",
+    "terminal": "T1"
    },
    "dest": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dep_time": "07:10",
    "arr_time": "10:25",
@@ -213874,7 +214438,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "JD5177",
@@ -224638,12 +225209,14 @@
    "origin": {
     "city": "西安",
     "airport": "咸阳",
-    "iata": "XIY"
+    "iata": "XIY",
+    "terminal": "T3"
    },
    "dest": {
     "city": "长沙",
     "airport": "黄花",
-    "iata": "CSX"
+    "iata": "CSX",
+    "terminal": "T2"
    },
    "dep_time": "07:20",
    "arr_time": "09:10",
@@ -224732,7 +225305,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "JD5513",
@@ -224749,8 +225329,8 @@
     "iata": "SYX",
     "terminal": "T1"
    },
-   "dep_time": "12:55",
-   "arr_time": "17:45",
+   "dep_time": "06:55",
+   "arr_time": "12:00",
    "days": [
     2,
     4,
@@ -224833,12 +225413,13 @@
       "code": "YIC",
       "city": "宜春",
       "terminal": "",
-      "arrive": "15:00",
-      "depart": "15:45",
+      "arrive": "09:00",
+      "depart": "09:45",
       "stay": "45m"
      }
     ]
-   }
+   },
+   "tax": 140
   },
   {
    "flight_no": "JD5513",
@@ -263331,7 +263912,14 @@
    "notes": null,
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
-   "raw_csv_lines": []
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "tax": 140
   },
   {
    "flight_no": "PN6457",
@@ -294732,6 +295320,95 @@
    "source": "hna",
    "source_policy": "date-aware-hna-overlay",
    "raw_csv_lines": []
+  },
+  {
+   "flight_no": "9H6009",
+   "carrier": "长安航空",
+   "origin": {
+    "city": "西安",
+    "airport": "西安咸阳国际机场",
+    "iata": "XIY",
+    "terminal": "T3"
+   },
+   "dest": {
+    "city": "哈尔滨",
+    "airport": "哈尔滨太平国际机场",
+    "iata": "HRB",
+    "terminal": "T2"
+   },
+   "dep_time": "06:15",
+   "arr_time": "09:15",
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "days_csv": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "days_hna": [],
+   "csv_dates": [],
+   "hna_dates": [],
+   "effective_dates": [
+    [
+     "2026-10-25",
+     "2026-12-31"
+    ]
+   ],
+   "csv_products": [
+    "666"
+   ],
+   "hna_products": [],
+   "official_products": [
+    666,
+    2666
+   ],
+   "product": "666/2666",
+   "product_conflict": false,
+   "review_decision": null,
+   "notes": "Excel 冬春参考；官方查价核验 2026-10-26",
+   "source": "official",
+   "raw_csv_lines": [],
+   "stop": {
+    "kind": "direct",
+    "legs": 1,
+    "stops": 0,
+    "via": []
+   },
+   "schedule_variants": [
+    {
+     "product": "666/2666",
+     "dep_time": "06:15",
+     "arr_time": "09:15",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "effective_dates": [
+      [
+       "2026-10-25",
+       "2026-12-31"
+      ]
+     ]
+    }
+   ],
+   "source_policy": "excel-official-validation",
+   "tax": 140
   }
  ]
 }

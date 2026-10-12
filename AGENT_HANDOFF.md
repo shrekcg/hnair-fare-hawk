@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 项目快照（2026-10-13，第 19 轮官方核验与底表修正完成）
+## 1. 项目快照（2026-10-13，第 20 轮 Excel 官方核验与底表校正完成）
 
 - **是什么**：海航随心飞（666/2666 会员专享价）机票低价监控 + 航线查询控制台。监控任务命中低价（≤199 元）自动推微信/飞书等渠道通知；航线查询基于底表静态数据 + 官方实时查价（原价/优惠价/税费/经停/余票）。
 - **路径**：`/Users/Wcg/Desktop/Project_local/海航监控`（用户桌面，会持续迭代）
@@ -17,9 +17,9 @@
   - 自扫 `sync_from_price_api.py`：**已跑完退出**（1298 任务：done 1234 / failed 64，进度文件 updated 2026-09-06 11:01，输出 `/tmp/autoscan.log`）；failed 清单在 `data/sediment/autoscan_failed_routes.json`（不入库）
   - 进度汇报 watchdog：当前未运行（自扫已结束；如需重新监控以实时 `pgrep` 结果为准）。
 - **git HEAD**：本轮为 HNA666 底表同步，具体以 `git log --oneline -5` 为准；HNA666 上游当前为 `b44513e`（提交标题 v1010，数据页标题 v1009）。
-- **验证基线**：pytest 189 passed；`pnpm build` 沿用上一轮成功产物 `web/dist/assets/index-BqQ8R7Hf.js` / `index-CpdIBLfL.css`（dist 不入库）。
-- **底表同步口径**：`666m.html` / `2666m.html` 是新日期的产品档位、班期、时刻和有效日期权威源；只覆盖同一业务键的日期交集，未覆盖旧日期保留；对已覆盖 10-25 且被批次截到 12-17/18 的冬春窗口固定补齐到 12-31；CSV 只补机场/IATA和审计，历史底表中的 CSV-only 记录作为回退保留；同一业务键多时刻保留在 `schedule_variants`，单日/区间查询按档位和日期展开。
-- **当前底表**：`flights_normalized.json` 2573 条，整体有效日期 `2026-09-01`～`2026-12-31`，来源 `both=1470` / `hna=1053` / `csv=50`，`product_conflict=0`；产品分布为 `666/2666=1795`、`2666=778`。本轮通过官方接口核验并修正 8L9567（昆明→兰州）与 8L9606（重庆→西双版纳）的冬春日期/时刻变体，旧底表快照位于被忽略的 `data/sediment/snapshots/`。
+- **验证基线**：`.venv/bin/python -m pytest tests/ -q` → 189 passed；前端本轮未改，沿用上一轮成功产物（dist 不入库）。数据写回后 web_api / daemon 已按 LaunchAgent 重载，8501 与 `/api/state.bottom_table` 冒烟通过。
+- **底表同步口径**：`666m.html` / `2666m.html` 是新日期的产品档位、班期、时刻和有效日期权威源；只覆盖同一业务键的日期交集，未覆盖旧日期保留；对已覆盖 10-25 且被批次截到 12-17/18 的冬春窗口固定补齐到 12-31；CSV 只补机场/IATA和审计，历史底表中的 CSV-only 记录作为回退保留；同一业务键多时刻保留在 `schedule_variants`，单日/区间查询按档位和日期展开。附加 Excel 仅作为冬春交叉核验参考，不能用空结果删除底表航线；只有官方接口明确命中且 Excel 有对应航段时，才允许新增或校正静态基础事实。
+- **当前底表**：`flights_normalized.json` 2574 条，整体有效日期 `2026-09-01`～`2026-12-31`，来源 `both=1470` / `hna=1053` / `csv=50` / `official=1`，`product_conflict=0`；产品分布为 `666/2666=1796`、`2666=778`。本轮官方交叉核验补入 `9H6009 西安→哈尔滨`（2026-10-25～12-31，06:15→09:15，两档），并校正/补齐已有记录的冬春时刻、经停、航站楼等基础事实；核验报告为 `data/sediment/reports/excel_official_validation_20261013.json`，旧底表快照位于被忽略的 `data/sediment/snapshots/`。
 - **底表可观测信息**：`/api/state.bottom_table` 返回底表最早/最晚有效日期、有效记录数、最新固化时间、最近一次 HNA666 同步版本/时间和来源策略；日期范围只表示底表总体边界，具体可查性仍由班期、档位和航班记录决定。
 - **系统健康信息**：`/api/state.health` 聚合监控链路、查价票据、微信 / 飞书通知三项；健康摘要不主动请求海航接口，daemon/查价/微信通知运行态只写入被忽略的 `runtime_state.json`，飞书状态与多通道通知记录沿用现有运行态和 `notification_history.jsonl`；飞书已配置但长连接停止/失败会标记异常。
 - **开源化状态（已完成）**：README 已改为开源版并统一仓库名 `hnair-fare-hawk`；MIT LICENSE + assets/readme/ 截图已入库；`config.example.json` 已补全为完整模板。**GitHub 已建仓并推送**：origin=`https://github.com/shrekcg/hnair-fare-hawk.git`，本地 main 与 origin/main 同步。源码无硬编码凭证。
@@ -41,7 +41,7 @@
 | `backend/sediment.py` | 底表只读查询（懒加载缓存）：`query()`/`options()`/`meta()`/档位×日期规则 `tier_block_rules()` 等 |
 | `backend/city_codes.py` / `observations.py` / `third_party.py` / `channels.py` / `feishu_ws.py` | 城市码、实时观测覆盖、第三方校正、多渠道通知、飞书长连接 |
 | `scripts/sedimentation/` | 底表构建/更新管线：`build_normalized.py`、`load_hna666.py`、`compare.py`、`update.py`、`sync_from_price_api.py`（免费自扫并自动固化）、`apply_observations.py`、`sync_third_party.py` |
-| `data/sediment/` | `flights_normalized.json`(2573 条，含 `schedule_variants`)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
+| `data/sediment/` | `flights_normalized.json`(2574 条，含 `schedule_variants`)、`tier_block_rules.json`(档位规则单一事实源)、`observations.json`、`third_party/`、`snapshots/`、`versions.json`；`autoscan_failed_routes.json` / `autoscan_ignored_routes.json`（自扫失败/忽略清单，运行数据不入库） |
 | `tests/` | pytest 188 用例（fetcher/sediment/observations/third_party/notify/task_batch/web_api…） |
 | `docs/` | `notify_channels_guide.md`（渠道配置）、`plus-remain-seat-feasibility.md`、`消息通知渠道调研.md` |
 
@@ -83,7 +83,7 @@ lsof -nP -i :8501   # 端口占用/连接状况
 - **档位×日期规则**：`data/sediment/tier_block_rules.json` 单一事实源 → `sediment.meta()` 下发 → 前端 `DEFAULT_TIER_BLOCK_RULES` 兜底；`filterTierDates()` 三处调用（编辑弹窗 x2、批转弹窗 x2）。**日期限制（只能当天及以后）只在前端做**，后端 query() 不加强制（避免测试随真实日期推移挂掉）。
 - **监控任务**：`tasks.json`（不入库）；同航线+航班号+起降时刻分组、日期合并且行内展示最多 4 个+「+N」；任务不能手动建，只能从航线查询批转/编辑/启停/删除；**第 12 轮起任务带 `group`（默认「未分组」，批量转监控可自定义）与 `created_at`（组内最早）**，监控任务 tab 有筛选栏（分组/出发地/到达地/状态/档位/监控日期/添加日期 + 重置）。
 - **通知**：7 渠道（微信 Server酱/企业微信/钉钉/Bark/ntfy/飞书）；important 加急默认开、critical 强制全渠道 + 通知历史；飞书长连接 `feishu_ws.py` 收卡片回执；**加急权限 `im:message.urgent` 已于 2026-09-04 由用户开通**（遗留关闭）。
-- **观测/校正优先级**：实时观测（海航查价）> 第三方校正（落底表）> 旧静态；单次实时响应不自动推断整季班期/可飞日期，只有本轮明确核验的已有航班变体才按官方结果写回；对冬春 10-25～12-31 的放票边界使用构建管线中的固定规则。实时观测的起降时刻/航站楼/经停会落观测库并自动固化匹配的底表记录；价格/会员档位/舱位/余票只落 `price_snapshot` 作历史参考、**绝不回写底表**。**例外：税费 `tax`（A2/A3）**——阶段内视为稳定，最新查价值由 `apply_observations.py` 固化进底表，查询展示层也优先观测实时值；字段名注意是 `origin.terminal` / `dest.terminal`，不是 `dep_terminal`。
+- **观测/校正优先级**：实时观测（海航查价）> 第三方校正（落底表）> 旧静态；单次实时响应不自动推断整季班期/可飞日期，只有本轮明确核验的已有航班变体才按官方结果写回；对冬春 10-25～12-31 的放票边界使用构建管线中的固定规则。实时观测的起降时刻/航站楼/经停会落观测库并自动固化匹配的底表记录；价格/会员档位/舱位/余票只落 `price_snapshot` 作历史参考、**绝不回写底表**。本轮 Excel 交叉核验是一次性审计：84 个新任务按 31 秒间隔完成，64 个任务有目标命中，20 个无目标任务保留为未证实，不做删除依据；另有 3 个机场代码补查全部命中。**例外：税费 `tax`（A2/A3）**——阶段内视为稳定，最新查价值由 `apply_observations.py` 固化进底表，查询展示层也优先观测实时值；字段名注意是 `origin.terminal` / `dest.terminal`，不是 `dep_terminal`。
 - **前端结构**：紧凑 command bar + 六个 tab 常驻挂载（不要在切 tab 时条件卸载组件）；航段状态线作为航线识别元素；视觉对齐「个人工作台 V0.4」（Tabler 浅色专业后台）；浅/暗双主题同构，暗色为深色派生，主色 #0054A6 / #5B9BD3；ghost 主按钮须排除全局背景覆盖（`:not(.ant-btn-background-ghost)`）；监控任务表航线/起降时间加粗加深；统计卡文案与「观测/命中」语义对齐；查询结果表：班期列两行（数字+班期日历按钮）、税费列（实时税费优先 normal 档，否则底表 r.tax）、日期列跟随筛选联动、经停列与到达地标识在区间/不限查询时回退到底表 `r.stop`、操作列「实时查询」+「转为监控任务」；实时查价弹窗（票面价/税费/总价/会员档位/舱位余量，`rtKey` 机制实现「已查过再点直接展示已有结果，除非点再次查询」）；查价频控锁（前端锁 + 后端 min_interval 当前 30s + 429）。
 - **前端坑**：dayjs **未加载 isoWeek 插件，禁用 `.isoWeekday()`**（用 `d.day()===0?7:d.day()` 换算）；React import 需含 `useMemo`。
 
