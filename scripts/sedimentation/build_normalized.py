@@ -31,6 +31,12 @@ OUT_DIR = Path(__file__).resolve().parents[2] / "data" / "sediment"
 CSV_DEFAULT = Path(__file__).resolve().parents[2] / "参考资料" / "sxfroute" / "data" / "airport.csv"
 HNA666_FILES = ["666m.html", "2666m.html", "66666.html"]
 
+# 冬春航季已确认的放票边界：上游页面会按批次逐步放票，当前批次常把
+# 10-25 之后的可飞窗口暂时截到 12-17/18；底表按航季发布规则补齐到 12-31。
+WINTER_RELEASE_START = date(2026, 10, 25)
+WINTER_RELEASE_END = "2026-12-31"
+WINTER_HORIZON_ENDS = {"2026-12-17", "2026-12-18"}
+
 # ---------- CSV 备注解析（"仅9.9" / "9.28始" / "10.8止" / "9.28~10.9" / "仅9.2 9.3"） ----------
 
 _MD = re.compile(r"^(\d{1,2})\.(\d{1,2})$")
@@ -150,6 +156,32 @@ def merge_date_ranges(ranges: list[list[str]]) -> list[list[str]]:
         else:
             merged.append([start, end])
     return merged
+
+
+def extend_winter_release_window(variants: list[dict]) -> list[dict]:
+    """把冬春批次被上游截断到 12-17/18 的日期补到 12-31。
+
+    只有同一业务键已覆盖 10-25 的记录才触发；因此不会把秋季已结束、
+    也没有冬春窗口证据的旧日期臆测延长。变体本身的档位/时刻/班期不改。
+    """
+    has_winter_window = any(
+        str(start) <= WINTER_RELEASE_START.isoformat()
+        and str(end) in WINTER_HORIZON_ENDS
+        for variant in variants
+        for start, end in (variant.get("effective_dates") or [])
+    )
+    if not has_winter_window:
+        return variants
+    out = []
+    for variant in variants:
+        dates = []
+        for start, end in variant.get("effective_dates") or []:
+            if str(end) in WINTER_HORIZON_ENDS and str(start) <= WINTER_RELEASE_END:
+                dates.append([str(start), WINTER_RELEASE_END])
+            else:
+                dates.append([str(start), str(end)])
+        out.append({**variant, "effective_dates": merge_date_ranges(dates)})
+    return out
 
 
 def _csv_effective_dates(csv_recs: list[Flight]) -> list[list[str]]:
@@ -379,11 +411,11 @@ def _build_hna_primary(
         by_product = hna_groups[key]
         hna_recs = [fl for product in ("666", "2666") for fl in by_product.get(product, [])]
         hna_products = set(by_product)
-        variants = _schedule_variants(by_product)
+        variants = extend_winter_release_window(_schedule_variants(by_product))
         representative = variants[0] if variants else {
             "dep_time": "", "arr_time": "", "days": [], "effective_dates": [],
         }
-        hna_dates = merge_date_ranges([r for fl in hna_recs for r in fl.date_ranges])
+        hna_dates = merge_date_ranges([r for v in variants for r in v.get("effective_dates") or []])
         hna_days = sorted({d for fl in hna_recs for d in fl.days})
         csv_products = {p for fl in csv_recs for p in fl.product.split("/") if p}
 

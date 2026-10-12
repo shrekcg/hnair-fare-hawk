@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "sedime
 
 from models import Flight
 from build_normalized import (
-    parse_csv_notes, intersect_ranges, is_date_in_ranges, subtract_date_ranges, build,
+    parse_csv_notes, intersect_ranges, is_date_in_ranges, subtract_date_ranges,
+    extend_winter_release_window, build,
 )
 from query import query, matches_product, matches_date
 
@@ -74,6 +75,18 @@ def _f(source, product, fl_no, o, d, dep="20:00", arr="22:00", days=(1, 2, 3, 4,
 
 
 class TestBuild:
+    def test_winter_release_window_extends_only_confirmed_winter_records(self):
+        variants = [
+            {"product": "2666", "effective_dates": [["2026-09-30", "2026-12-18"]]},
+            {"product": "666", "effective_dates": [["2026-10-27", "2026-12-17"]]},
+        ]
+        out = extend_winter_release_window(variants)
+        assert out[0]["effective_dates"] == [["2026-09-30", "2026-12-31"]]
+        assert out[1]["effective_dates"] == [["2026-10-27", "2026-12-31"]]
+
+        old = [{"product": "2666", "effective_dates": [["2026-09-01", "2026-12-16"]]}]
+        assert extend_winter_release_window(old) == old
+
     def test_union_product_and_conflict(self):
         csv = [_f("sxfroute", "2666", "HU7000", "海口", "广州")]
         hna = {

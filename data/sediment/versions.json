@@ -170095,6 +170095,87 @@
    },
    "product_conflict": 0,
    "snapshot": "data/sediment/snapshots/flights_normalized_20261013T020342.json"
+  },
+  {
+   "version": 14172,
+   "updated_at": "2026-10-13 02:39:21",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1794,
+    "2666": 779
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T023921.json"
+  },
+  {
+   "version": 14173,
+   "updated_at": "2026-10-13 02:42:10",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1794,
+    "2666": 779
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T024210.json"
+  },
+  {
+   "version": 14174,
+   "updated_at": "2026-10-13 02:43:14",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1794,
+    "2666": 779
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T024314.json"
+  },
+  {
+   "version": 14175,
+   "updated_at": "2026-10-13 02:43:59",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1794,
+    "2666": 779
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T024359.json"
+  },
+  {
+   "version": 14176,
+   "updated_at": "2026-10-13 02:45:06",
+   "action": "apply_observations",
+   "changed": 1,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1794,
+    "2666": 779
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T024506.json"
+  },
+  {
+   "version": 14177,
+   "updated_at": "2026-10-13 02:47:31",
+   "action": "official_data_patch",
+   "changed": 967,
+   "count": 2573,
+   "product_dist": {
+    "666/2666": 1795,
+    "2666": 778
+   },
+   "source_policy": "date-aware-hna-overlay",
+   "winter_release_end": "2026-12-31",
+   "verified_routes": [
+    "8L9567|昆明|兰州",
+    "8L9606|重庆|西双版纳"
+   ],
+   "upstream_commits": {
+    "hna666": "b44513e"
+   },
+   "snapshot": "data/sediment/snapshots/flights_normalized_20261013T024637.json"
   }
  ]
 }
