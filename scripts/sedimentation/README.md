@@ -7,7 +7,7 @@
 | 源 | 位置（参考资料/ 已 gitignore，各自带 .git） | 内容 |
 |---|---|---|
 | sxfroute | `参考资料/sxfroute/data/airport.csv` | 1594 条，产品分 `666/2666`(1072) 与 `2666`(522)；含班期/时刻/机场/IATA/备注限定 |
-| HNA666-flight-map | `参考资料/HNA666-flight-map/666m.html`、`2666m.html` 等 | v0929/v0930 批次：`666m`=1583（666 档）、`2666m`=2456（2666 档）、`66666`=5616（全量计划底册）；旧版 `*fms.html` 仅作兼容回退 |
+| HNA666-flight-map | `参考资料/HNA666-flight-map/666m.html`、`2666m.html` 等 | 当前 b44513e（提交标题 v1010，数据页 v1009）：`666m`=1530（666 档）、`2666m`=2155（2666 档）、`66666`=5121（全量计划底册）；旧版 `*fms.html` 仅作兼容回退 |
 
 ## 用法
 
@@ -77,20 +77,20 @@
 
 ## 规范化快照（flights_normalized.json）
 
-以 HNA666 v0929/v0930 批次重建后，底表以 HNA666 可兑档位为新日期的权威来源，同时保留旧日期回退（当前重建结果以 JSON 顶部 `count` 为准），每条含两源审计视角 + date-aware overlay 合并视角：
+以当前 HNA666 v1009/v1010 批次重建后，底表以 HNA666 可兑档位为新日期的权威来源，同时保留旧日期回退（当前重建结果以 JSON 顶部 `count` 为准），每条含两源审计视角 + date-aware overlay 合并视角：
 - `csv_products` / `hna_products` / `product`（HNA666 档位权威）/ `product_conflict`（生产策略下固定为 false）/ `review_decision`（历史字段）
 - `csv_dates`（CSV 备注修正日期，仅审计）/ `hna_dates`（当前 HNA666 实际执飞日期）/ `effective_dates`（旧日期回退 + 新日期覆盖后的查询日期）
 - `schedule_variants`（同一业务键的档位、时刻、班期和日期分批版本）
 - `source`：both=HNA666 与 CSV 都有 / hna=当前仅 HNA666 有 / csv=历史底表仅保留 CSV 键
 - `origin.iata` / `dest.iata`：CSV 侧原生，HNA666 侧用 CN271 对照表补齐
 
-## 对比维度与当前基线（2026-10-09，HNA666 ecd5444）
+## 对比维度与当前基线（2026-10-13，HNA666 b44513e）
 
-- 存在性：CSV 1520 键 / HNA666 可兑 2376 键 / 共同 1423；仅 CSV 97、仅 HNA666 可兑 953、仅全量底册 2508。
-- 生产底表：2502 条；其中 `both=1470`、`hna=982`、`csv=50`，`product_conflict=0`。50 条 `csv` 是旧底表回退记录，不代表本轮新 CSV 航线被强行加入。
-- 指纹（时刻+班期）一致 440；不一致 983；HNA666 缺时刻 244（多为经停中间段无 `time_details`，需结合实时观测）。
-- 产品归属差异 189 条仅作审计，不进入生产裁决；生产底表直接采用 HNA666 产品文件归属，`product_conflict=0`。
-- 日期范围差异 1416：CSV 与 HNA666 的发布窗口粒度不同，新 HNA 日期覆盖旧底表日期交集，其余日期回退保留；分批时刻与日期版本保存在 `schedule_variants`。
+- 存在性：CSV 1520 键 / HNA666 可兑 2095 键 / 共同 1236；仅 CSV 284、仅 HNA666 可兑 859、仅全量底册 2343。
+- 生产底表：2573 条；其中 `both=1470`、`hna=1053`、`csv=50`，`product_conflict=0`。50 条 `csv` 是旧底表回退记录，不代表本轮新 CSV 航线被强行加入。
+- 指纹（时刻+班期）一致 331；不一致 905；HNA666 缺时刻 209（多为经停中间段无 `time_details`，需结合实时观测）。
+- 产品归属差异 122 条仅作审计，不进入生产裁决；生产底表直接采用 HNA666 产品文件归属，`product_conflict=0`。
+- 日期范围差异 1234：CSV 与 HNA666 的发布窗口粒度不同，新 HNA 日期覆盖旧底表日期交集，其余日期回退保留；分批时刻与日期版本保存在 `schedule_variants`。
 
 ## 生成物
 
