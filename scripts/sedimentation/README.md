@@ -94,6 +94,7 @@
 - 产品归属差异 122 条仅作审计，不进入生产裁决；生产底表直接采用 HNA666 产品文件归属，`product_conflict=0`。
 - 日期范围差异 1234：CSV 与 HNA666 的发布窗口粒度不同，新 HNA 日期覆盖旧底表日期交集，其余日期回退保留；分批时刻与日期版本保存在 `schedule_variants`。
 - Excel 官方核验：`data/sediment/reports/excel_official_validation_20261013.json` 记录 90 个差异键 / 83 条航线的审计范围；84 个新任务按 31 秒间隔完成，64 个任务命中目标、20 个任务未命中（其中部分有网络失败），另有 3 个机场代码补查全部命中。该报告不包含票据、价格或请求头。
+- 失败任务复核：`data/sediment/reports/excel_official_validation_20261013_retry.json` 记录 20 个任务的首轮重试与 2 个残留网络任务的二次重试；最终 5 个航班号命中、15 个仍未命中，空结果不作为删除依据。
 
 ## 生成物
 

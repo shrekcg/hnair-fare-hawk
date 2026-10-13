@@ -1,0 +1,825 @@
+{
+  "source_report": "data/sediment/reports/excel_official_validation_20261013.json",
+  "retry_started_at": "2026-10-13T11:16:46",
+  "retry_completed_at": "2026-10-13T11:27:16",
+  "interval_seconds": 31,
+  "task_count": 20,
+  "completed_count": 20,
+  "target_hit_count": 4,
+  "tasks": [
+    {
+      "origin": "AAT",
+      "dest": "XIY",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H8336",
+          "AAT",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H8336"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "CGO",
+      "dest": "LXA",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9517",
+          "CGO",
+          "LXA"
+        ]
+      ],
+      "flight_nos": [
+        "8L9517"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "ok",
+      "normal_flights": [],
+      "plus_flights": [
+        "8L9517"
+      ],
+      "observed_flights": [
+        "8L9517"
+      ],
+      "target_hits": [
+        "8L9517"
+      ],
+      "target_details": {
+        "8L9517": {
+          "times": {
+            "dep": "06:35",
+            "arr": "11:45",
+            "dep_terminal": "T2",
+            "arr_terminal": "T3"
+          },
+          "stop": {
+            "kind": "stopover",
+            "legs": 1,
+            "stops": 1,
+            "via": [
+              "西宁"
+            ],
+            "stops_detail": [
+              {
+                "code": "XNN",
+                "city": "西宁",
+                "terminal": "T3",
+                "arrive": "08:45",
+                "depart": "09:25",
+                "stay": "40m",
+                "airport": "西宁曹家堡国际机场"
+              }
+            ]
+          }
+        }
+      },
+      "tiers": {
+        "normal": [],
+        "plus": [
+          666,
+          2666
+        ]
+      }
+    },
+    {
+      "origin": "CGQ",
+      "dest": "XIY",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H8350",
+          "CGQ",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H8350"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "DLU",
+      "dest": "KHN",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9617",
+          "DLU",
+          "KHN"
+        ]
+      ],
+      "flight_nos": [
+        "8L9617"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "JDZ",
+      "dest": "XIY",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H6024",
+          "JDZ",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H6024"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "JHG",
+      "dest": "CGQ",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9641",
+          "JHG",
+          "CGQ"
+        ]
+      ],
+      "flight_nos": [
+        "8L9641"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "JHG",
+      "dest": "HRB",
+      "date": "2026-10-27",
+      "weekday": 2,
+      "keys": [
+        [
+          "8L9615",
+          "JHG",
+          "HRB"
+        ]
+      ],
+      "flight_nos": [
+        "8L9615"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "JHG",
+      "dest": "SJW",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9641",
+          "JHG",
+          "SJW"
+        ]
+      ],
+      "flight_nos": [
+        "8L9641"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "JHG",
+      "dest": "SJW",
+      "date": "2026-10-27",
+      "weekday": 2,
+      "keys": [
+        [
+          "8L9615",
+          "JHG",
+          "SJW"
+        ]
+      ],
+      "flight_nos": [
+        "8L9615"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "KMG",
+      "dest": "DIG",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9831",
+          "KMG",
+          "DIG"
+        ]
+      ],
+      "flight_nos": [
+        "8L9831"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "network",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "LHW",
+      "dest": "KMG",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9568",
+          "LHW",
+          "KMG"
+        ]
+      ],
+      "flight_nos": [
+        "8L9568"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "ok",
+      "normal_flights": [],
+      "plus_flights": [
+        "8L9568"
+      ],
+      "observed_flights": [
+        "8L9568"
+      ],
+      "target_hits": [
+        "8L9568"
+      ],
+      "target_details": {
+        "8L9568": {
+          "times": {
+            "dep": "22:05",
+            "arr": "00:35",
+            "dep_terminal": "T3",
+            "arr_terminal": "--"
+          },
+          "stop": {
+            "kind": "direct",
+            "legs": 1,
+            "stops": 0,
+            "via": [],
+            "stops_detail": []
+          }
+        }
+      },
+      "tiers": {
+        "normal": [],
+        "plus": [
+          666,
+          2666
+        ]
+      }
+    },
+    {
+      "origin": "NGB",
+      "dest": "JDZ",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H6024",
+          "NGB",
+          "JDZ"
+        ]
+      ],
+      "flight_nos": [
+        "9H6024"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "NGB",
+      "dest": "XIY",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H6024",
+          "NGB",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H6024"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "PEK",
+      "dest": "KMG",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "8L9988",
+          "PEK",
+          "KMG"
+        ]
+      ],
+      "flight_nos": [
+        "8L9988"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "ok",
+      "normal_flights": [],
+      "plus_flights": [
+        "8L9988",
+        "HU7211"
+      ],
+      "observed_flights": [
+        "8L9988",
+        "HU7211"
+      ],
+      "target_hits": [
+        "8L9988"
+      ],
+      "target_details": {
+        "8L9988": {
+          "times": {
+            "dep": "21:35",
+            "arr": "01:30",
+            "dep_terminal": "T2",
+            "arr_terminal": "--"
+          },
+          "stop": {
+            "kind": "direct",
+            "legs": 1,
+            "stops": 0,
+            "via": [],
+            "stops_detail": []
+          }
+        }
+      },
+      "tiers": {
+        "normal": [],
+        "plus": [
+          666,
+          2666
+        ]
+      }
+    },
+    {
+      "origin": "TFU",
+      "dest": "BZX",
+      "date": "2026-10-27",
+      "weekday": 2,
+      "keys": [
+        [
+          "8L9591",
+          "TFU",
+          "BZX"
+        ]
+      ],
+      "flight_nos": [
+        "8L9591"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "XIY",
+      "dest": "AAT",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H8379",
+          "XIY",
+          "AAT"
+        ]
+      ],
+      "flight_nos": [
+        "9H8379"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "ok",
+      "plus_status": "empty",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "XIY",
+      "dest": "HAK",
+      "date": "2026-10-27",
+      "weekday": 2,
+      "keys": [
+        [
+          "9H8307",
+          "XIY",
+          "HAK"
+        ]
+      ],
+      "flight_nos": [
+        "9H8307"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "ok",
+      "normal_flights": [],
+      "plus_flights": [
+        "GS6576",
+        "GX8912",
+        "HU7366",
+        "HU7466"
+      ],
+      "observed_flights": [
+        "GS6576",
+        "GX8912",
+        "HU7366",
+        "HU7466"
+      ],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": [
+          666,
+          2666
+        ]
+      }
+    },
+    {
+      "origin": "XIY",
+      "dest": "ZHA",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H8345",
+          "XIY",
+          "ZHA"
+        ]
+      ],
+      "flight_nos": [
+        "9H8345"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "ok",
+      "plus_status": "empty",
+      "normal_flights": [
+        "9H8397"
+      ],
+      "plus_flights": [],
+      "observed_flights": [
+        "9H8397"
+      ],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "ZHA",
+      "dest": "XIY",
+      "date": "2026-10-26",
+      "weekday": 1,
+      "keys": [
+        [
+          "9H8398",
+          "ZHA",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H8398"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "network",
+      "normal_flights": [],
+      "plus_flights": [],
+      "observed_flights": [],
+      "target_hits": [],
+      "target_details": {},
+      "tiers": {
+        "normal": [],
+        "plus": []
+      }
+    },
+    {
+      "origin": "ZUH",
+      "dest": "XIY",
+      "date": "2026-10-27",
+      "weekday": 2,
+      "keys": [
+        [
+          "9H6018",
+          "ZUH",
+          "XIY"
+        ]
+      ],
+      "flight_nos": [
+        "9H6018"
+      ],
+      "completed": true,
+      "http_status": 200,
+      "ok": true,
+      "normal_status": "empty",
+      "plus_status": "ok",
+      "normal_flights": [],
+      "plus_flights": [
+        "9H6018"
+      ],
+      "observed_flights": [
+        "9H6018"
+      ],
+      "target_hits": [
+        "9H6018"
+      ],
+      "target_details": {
+        "9H6018": {
+          "times": {
+            "dep": "19:00",
+            "arr": "23:40",
+            "dep_terminal": "--",
+            "arr_terminal": "T3"
+          },
+          "stop": {
+            "kind": "stopover",
+            "legs": 1,
+            "stops": 1,
+            "via": [
+              "黔南"
+            ],
+            "stops_detail": [
+              {
+                "code": "LLB",
+                "city": "荔波",
+                "terminal": "",
+                "arrive": "20:55",
+                "depart": "21:40",
+                "stay": "45m",
+                "airport": "荔波"
+              }
+            ]
+          }
+        }
+      },
+      "tiers": {
+        "normal": [],
+        "plus": [
+          2666
+        ]
+      }
+    }
+  ],
+  "network_retries": {
+    "started_at": "2026-10-13T11:28:47",
+    "completed_at": "2026-10-13T11:28:47",
+    "interval_seconds": 31,
+    "tasks": [
+      {
+        "origin": "KMG",
+        "dest": "DIG",
+        "date": "2026-10-26",
+        "flight_nos": [
+          "8L9831"
+        ],
+        "checked_at": "2026-10-13T11:28:16",
+        "http_status": 200,
+        "ok": true,
+        "normal_status": "empty",
+        "plus_status": "empty",
+        "normal_flights": [],
+        "plus_flights": [],
+        "target_hits": [],
+        "target_details": {},
+        "tiers": {
+          "normal": [],
+          "plus": []
+        }
+      },
+      {
+        "origin": "ZHA",
+        "dest": "XIY",
+        "date": "2026-10-26",
+        "flight_nos": [
+          "9H8398"
+        ],
+        "checked_at": "2026-10-13T11:28:47",
+        "http_status": 200,
+        "ok": true,
+        "normal_status": "empty",
+        "plus_status": "ok",
+        "normal_flights": [],
+        "plus_flights": [
+          "9H8398"
+        ],
+        "target_hits": [
+          "9H8398"
+        ],
+        "target_details": {
+          "9H8398": {
+            "times": {
+              "dep": "20:20",
+              "arr": "23:15",
+              "dep_terminal": "--",
+              "arr_terminal": "T3"
+            },
+            "stop": {
+              "kind": "direct",
+              "legs": 1,
+              "stops": 0,
+              "via": [],
+              "stops_detail": []
+            }
+          }
+        },
+        "tiers": {
+          "normal": [],
+          "plus": [
+            666,
+            2666
+          ]
+        }
+      }
+    ]
+  }
+}
