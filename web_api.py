@@ -274,7 +274,16 @@ def _build_system_health(config: Dict[str, Any], tasks: List[Dict[str, Any]], no
     runtime = read_runtime_health(STATE_PATH)
     price_runtime = runtime.get("price_query") if isinstance(runtime.get("price_query"), dict) else {}
     price_entries = [item for item in price_runtime.values() if isinstance(item, dict)]
-    failure_statuses = {"token_expired", "error", "network", "parse", "no_ticket"}
+    failure_statuses = {
+        "token_expired",
+        "error",
+        "network",
+        "rate_limited",
+        "gateway",
+        "http_error",
+        "parse",
+        "no_ticket",
+    }
     has_price_failure = any(item.get("status") in failure_statuses for item in price_entries)
     has_price_success = any(item.get("status") == "ok" for item in price_entries)
     latest_price_at = max((str(item.get("at", "")) for item in price_entries), default="")

@@ -11,7 +11,7 @@ import shlex
 import json
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qsl, urlsplit
 
 import requests
@@ -1061,7 +1061,10 @@ def _request_price(profile: Dict[str, Any]) -> "tuple[str, List[Dict[str, Any]]]
 
     返回 (status, fares)：
     - "ok"      ：正常返回，fares 为可购航班列表；
-    - "network" ：网络不通 / 网关错误 / 429 限流 / 非 200；
+    - "rate_limited"：官方接口返回 HTTP 429；
+    - "gateway" ：官方接口返回 HTTP 500/502/503/504；
+    - "network" ：请求网络异常；
+    - "http_error"：其他非 200 响应；
     - "parse"   ：响应不是预期 JSON 结构；
     - "empty"   ：200 且解析成功，但没有任何可购航班。
 
@@ -1098,11 +1101,14 @@ def _request_price(profile: Dict[str, Any]) -> "tuple[str, List[Dict[str, Any]]]
         raise TokenExpiredError(f"HTTP {response.status_code}: token/sign/cookie 失效或被风控")
 
     # 高频限流或网关错误多为临时问题，不判定为凭证过期，直接跳过本次。
-    if response.status_code in (429, 500, 502, 503, 504):
-        return "network", []
+    if response.status_code == 429:
+        return "rate_limited", []
+
+    if response.status_code in (500, 502, 503, 504):
+        return "gateway", []
 
     if response.status_code != 200:
-        return "network", []
+        return "http_error", []
 
     try:
         data = response.json()
@@ -1188,6 +1194,7 @@ def fetch_price_status(
     to_code: str,
     date: str,
     fare_type: str = "normal",
+    before_request: Optional[Callable[[], None]] = None,
 ) -> "tuple[str, List[Dict[str, Any]]]":
     """
     带状态分类的抓价接口。
@@ -1196,6 +1203,8 @@ def fetch_price_status(
 
     开启 config.sign_refresh 后：先以刷新 stime + 重签的 profile 请求，
     若服务器返回验签错误，自动用未刷新的原始抓包签名重发一次（保证抓取效果不劣化）。
+    ``before_request`` 由需要控制真实请求节奏的调用方提供；每次即将发起
+    HTTP 请求前都会调用一次，包括签名回退重试。
     """
     profile = _build_request_profile(
         from_code=from_code,
@@ -1218,10 +1227,14 @@ def fetch_price_status(
         )
 
     try:
+        if before_request:
+            before_request()
         return _request_price(profile)
     except TokenExpiredError:
         # 重签被服务器拒绝时，回退到原始抓包签名重发，保持与旧行为一致。
         if fallback_profile is not None:
+            if before_request:
+                before_request()
             return _request_price(fallback_profile)
         raise
 

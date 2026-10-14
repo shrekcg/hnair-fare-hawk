@@ -19,7 +19,7 @@
 风控设计：
 - 慢速：每条航线/每个候选日期之间 sleep --interval 秒（默认 60s，拒绝 <10s）；
 - 尊重总开关：config.json 的 price_query.enabled=false 时直接退出；
-- 连续 network/parse 超过 --max-fail 次自动暂停本轮（防令牌被风控后空转）；
+- 连续 network/rate_limited/gateway/parse 超过 --max-fail 次自动暂停本轮（防接口异常后空转）；
 - 同一任务多个候选日期、失败不烧第二日期（避免重复撞风控）。
 
 用法：
@@ -67,7 +67,7 @@ IGNORED_FILE = ROOT / "data" / "sediment" / "autoscan_ignored_routes.json"
 FAILED_FILE = ROOT / "data" / "sediment" / "autoscan_failed_routes.json"
 DEFAULT_INTERVAL = 60  # 秒，慢速防抖（60~90 秒更保守）
 LOOKAHEAD_DAYS = 45  # 选日期时向前找班期匹配的窗口（天）
-MAX_FAIL = 6  # 单轮内连续 network 达到该值即暂停本轮
+MAX_FAIL = 6  # 单轮内连续网络/HTTP/解析失败达到该值即暂停本轮
 MAX_TRIES = 3  # 每个任务尝试的候选日期上限（同一航线短间隔不同日期，容忍单日无票）
 RESTART_DELAY = 60  # supervised 模式轮与轮之间等待秒数
 ZERO_PROGRESS_LIMIT = 3  # 连续多少轮 done 无增长则通知并退出
@@ -301,7 +301,16 @@ def run_round(
     remaining = [t for t in tasks if t["key"] not in done_set]
     if args.limit > 0:
         remaining = remaining[: args.limit]
-    stat = {"ok": 0, "empty": 0, "network": 0, "parse": 0, "error": 0}
+    stat = {
+        "ok": 0,
+        "empty": 0,
+        "network": 0,
+        "rate_limited": 0,
+        "gateway": 0,
+        "http_error": 0,
+        "parse": 0,
+        "error": 0,
+    }
     if not remaining:
         return done_set, failed, stat, False
 
@@ -375,8 +384,8 @@ def run_round(
                     task_done = True
                     break  # 不试剩余候选日期，也不重试
                 else:
-                    # network/parse 计入风控失败连续计数，达到阈值自动暂停
-                    stat[status if status in stat else "empty"] += 1
+                    # 网络/HTTP/解析失败计入风控失败连续计数，达到阈值自动暂停
+                    stat[status if status in stat else "error"] += 1
                     fail_streak += 1
                     print(f"[{i}/{len(remaining)}] {from_}→{to_} {date_} {status}")
                     if fail_streak >= args.max_fail:
@@ -385,7 +394,7 @@ def run_round(
                         save_route_lists(ignored, failed_rts)
                         if not args.no_notify:
                             lines = [
-                                f"⛔️ 自扫暂停：连续 {fail_streak} 次网络/解析失败（限流或网络波动），已保存进度。",
+                                f"⛔️ 自扫暂停：连续 {fail_streak} 次网络/HTTP/解析失败（含限流或网络波动），已保存进度。",
                                 f"已完成 {len(done_set)}/{len(tasks)}；失败 {len(failed)} 条待重试。",
                                 "supervised 模式会自动继续；建议保持默认或更大的 --interval。",
                             ]
@@ -413,7 +422,7 @@ def run_round(
                     "weekday": t["weekday"],
                     "flight_nos": t["flight_nos"],
                     "candidate_dates": dates,
-                    "reason": "network/parse/error",
+                    "reason": "network/rate_limited/gateway/http_error/parse/error",
                 })
                 save_route_lists(ignored, failed_rts)
                 print(f"[{i}/{len(remaining)}] {from_}→{to_} 未完成（失败待重试）")

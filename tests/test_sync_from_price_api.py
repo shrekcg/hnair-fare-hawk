@@ -176,6 +176,22 @@ def test_run_round_accumulates_prior_failed(monkeypatch):
         s.PROGRESS_FILE = orig
 
 
+def test_run_round_rate_limited_has_dedicated_stat(monkeypatch):
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        orig = s.PROGRESS_FILE
+        s.PROGRESS_FILE = Path(tmp) / "progress.json"
+        monkeypatch.setattr(s, "fetch_price_status", lambda *a, **k: ("rate_limited", []))
+        done, failed, stat, interrupted = s.run_round({}, [_task()], set(), set(), _args())
+        assert done == set()
+        assert failed == {"PEK|CAN|1"}
+        assert stat["rate_limited"] == 1
+        assert stat["empty"] == 0
+        s.PROGRESS_FILE = orig
+
+
 def test_run_round_ok_marks_done(monkeypatch):
     import tempfile
     from pathlib import Path

@@ -47,6 +47,10 @@ MAX_HISTORY_BYTES = 5 * 1024 * 1024  # 价格历史最多 5MB，超出轮转保�
 TASK_STAGGER_MIN = 10  # 任务间错峰（秒）
 TASK_STAGGER_MAX = 30
 
+# daemon 直连 fetcher，不经过 web_api 的手动查价节流，因此单独对每次真实
+# 海航请求排队；同一轮内复用缓存的日期不会调用该节流器。
+_last_price_request_ts = 0.0
+
 
 DEFAULT_CONFIG = {
     "status": "stopped",
@@ -113,6 +117,18 @@ def append_log(message: str) -> None:
     with portalocker.Lock(LOG_PATH, mode="a", timeout=5, encoding="utf-8") as f:
         f.write(line)
         f.flush()
+
+
+def _wait_for_price_slot(min_interval: int) -> None:
+    """等待 daemon 的下一次真实海航请求，按请求开始时间计算间隔。"""
+    global _last_price_request_ts
+    interval = max(2, int(min_interval or 8))
+    now = time.monotonic()
+    if _last_price_request_ts > 0:
+        remaining = interval - (now - _last_price_request_ts)
+        if remaining > 0:
+            time.sleep(remaining)
+    _last_price_request_ts = time.monotonic()
 
 
 def _write_daemon_health(state: str, detail: str = "") -> None:
@@ -443,6 +459,11 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
     state_mgr.prune_old()
 
     saw_prices = False
+    price_query = config.get("price_query") or {}
+    try:
+        min_price_interval = max(2, int(price_query.get("min_interval") or 8))
+    except (TypeError, ValueError):
+        min_price_interval = 8
     # 本轮查询缓存：同一 (出发|到达|日期|档位) 只请求一次接口。
     # 穷举模式下同航线不同时刻的航班各自成任务，避免同一航线/日期被重复抓价。
     queried: Dict[tuple, tuple] = {}
@@ -507,6 +528,7 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
                         to_code=to_code,
                         date=date,
                         fare_type=fare_type,
+                        before_request=lambda: _wait_for_price_slot(min_price_interval),
                     )
                     queried[cache_key] = (status, fares)
                     _record_price_health(fare_type, status)
@@ -542,9 +564,15 @@ def run_one_round(state_mgr: AlertStateManager) -> bool:
                     append_log("Token 告警处于冷却期，跳过重复推送。")
                 break
 
-            if status == "network":
+            if status in ("network", "rate_limited", "gateway", "http_error"):
                 if not reuse:
-                    append_log("请求失败（网络不通 / 网关错误 / 429 限流），本轮跳过。")
+                    messages = {
+                        "rate_limited": "海航接口返回 HTTP 429 限流，本次日期跳过。",
+                        "gateway": "海航接口返回网关错误（HTTP 5xx），本次日期跳过。",
+                        "http_error": "海航接口返回其他 HTTP 错误，本次日期跳过。",
+                        "network": "海航接口网络请求失败，本次日期跳过。",
+                    }
+                    append_log(messages[status])
                 continue
             if status == "parse":
                 if not reuse:

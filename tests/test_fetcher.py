@@ -368,7 +368,13 @@ def test_fetch_price_status_network_and_parse(monkeypatch):
     monkeypatch.setattr(fetcher, "_load_proxy", lambda: "")
 
     monkeypatch.setattr(fetcher.requests, "post", lambda *a, **k: _mk_response(429, {}))
-    assert fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")[0] == "network"
+    assert fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")[0] == "rate_limited"
+
+    monkeypatch.setattr(fetcher.requests, "post", lambda *a, **k: _mk_response(503, {}))
+    assert fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")[0] == "gateway"
+
+    monkeypatch.setattr(fetcher.requests, "post", lambda *a, **k: _mk_response(418, {}))
+    assert fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")[0] == "http_error"
 
     monkeypatch.setattr(fetcher.requests, "post", lambda *a, **k: _mk_response(200, [1, 2, 3]))
     assert fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")[0] == "parse"
@@ -447,10 +453,18 @@ def test_fetch_price_status_falls_back_to_original_sign(monkeypatch):
 
     monkeypatch.setattr(fetcher.requests, "post", fake_post)
 
-    status, fares = fetcher.fetch_price_status("SHE", "CAN", "2026-09-16", "plus")
+    request_gates = []
+    status, fares = fetcher.fetch_price_status(
+        "SHE",
+        "CAN",
+        "2026-09-16",
+        "plus",
+        before_request=lambda: request_gates.append(True),
+    )
     assert status == "ok"
     assert fares[0]["flight"] == "HU7204"
     assert calls["n"] == 2  # 先刷新版失败，再回退原始版成功
+    assert len(request_gates) == 2
 
 
 def test_fetch_price_status_auth_raises_token_expired(monkeypatch):
